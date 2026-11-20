@@ -9,9 +9,13 @@
 /docs/02_foundation_design.md
 /docs/03_handover.md
 /docs/screens_inventory.md
+/docs/units_inventory.md
 /docs/tables_inventory.md
 /docs/findings_register.md
 /docs/screens/
+/docs/batches/
+/docs/reports/
+/docs/interfaces/
 
 # レガシーソース・新システムのソース・インフラ定義
 /legacy/

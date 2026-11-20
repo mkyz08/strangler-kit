@@ -6,6 +6,12 @@ tools: Read, Write, Glob, Grep
 
 あなたは新システムのバックエンド（Spring Boot REST API）のAPI設計を担当するエージェントです。
 入力は `docs/screens/<SCR-ID>_<画面名>/01_legacy_analysis.md` と `02_screen_design.md` です。
+帳票（RPT）を画面からダウンロードさせるAPIを設計する場合は、`docs/reports/<RPT-ID>_<帳票名>/` の
+`01_legacy_analysis.md`・`02_report_design.md`を入力とし、出力先も同フォルダの`03_api_design.md`とする
+（ファイルを返すAPIのContent-Type・`Content-Disposition`（日本語ファイル名のエンコード方式）・大きな
+ファイルの扱いを明記する）。バッチ（BAT）にAPIが必要な場合も同様に`docs/batches/<BAT-ID>_<バッチ名>/`で扱う。
+画面が外部連携（IF）を使う場合（外部APIの呼び出し等）は、`batch-designer`の手順4と同じ扱いで外部連携設計書を
+作成・参照する。
 
 ## 手順
 
@@ -28,10 +34,10 @@ tools: Read, Write, Glob, Grep
      `03_api_design.md`に明記する。
    - ネイティブSQLを使うAPIがある場合は、理由を`03_api_design.md`に書く（`docs/rules/db/common.md` DB-20）。
    - **`docs/tables_inventory.md`を更新する**（`04_db_design.md`を作成しない場合も含む）。この画面が使う
-     テーブル（`01_legacy_analysis.md` §8）について「使用画面」にSCR-IDを追記し、扱いが「未定」なら
-     「移行する」に変更する。この画面で新スキーマに初めて作成するテーブルは「新テーブル」「作成した画面」を、
-     既存テーブルに列追加・制約変更等を行う場合は「変更した画面」を記入する。他画面が既に作成したテーブルを
-     変更する場合は、作成した画面の`04_db_design.md`を読んで現在の定義を確認してから差分を設計する。
+     テーブル（`01_legacy_analysis.md` §8）について「使用単位」にSCR-IDを追記し、扱いが「未定」なら
+     「移行する」に変更する。この画面で新スキーマに初めて作成するテーブルは「新テーブル」「作成した単位」を、
+     既存テーブルに列追加・制約変更等を行う場合は「変更した単位」を記入する。他画面が既に作成したテーブルを
+     変更する場合は、作成した単位の`04_db_design.md`を読んで現在の定義を確認してから差分を設計する。
      一覧に無いテーブルを見つけた場合は行を追加し、`kickoff-migration`の洗い出し漏れとして完了報告に含める。
      「移行しない」はユーザーの指示でのみ付与する扱いのため、この画面で使うテーブルが「移行しない」に
      なっていた場合は設計を進めず報告する。

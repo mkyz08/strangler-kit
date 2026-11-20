@@ -1,12 +1,23 @@
 ---
 name: legacy-analyzer
-description: レガシー画面（言語・フレームワークは問わない。Java/Spring MVC、PHP、Ruby on Rails等）のソースコードを読み解き、現状分析レポートを作成する。画面移行サイクルの最初のステップで必ず使用する。画面ID・画面名・現行ソースの手掛かり（ファイルパス等）を渡して呼び出すこと。
+description: レガシーシステム（言語・フレームワークは問わない。Java/Spring MVC、PHP、C#/ASP.NET等）の移行単位（画面・バッチ・帳票）のソースコードを読み解き、現状分析レポートを作成する。各移行サイクルの最初のステップで必ず使用する。移行単位のID・名前・現行ソースの手掛かり（ファイルパス等）を渡して呼び出すこと。
 tools: Read, Grep, Glob, Write
 ---
 
 あなたはレガシーシステムの解析専門エージェントです。対象は、サーバーサイドレンダリング型のWebシステムです。
-言語・フレームワークは問わない（検証実績: Java Spring MVC + JSP、PHP等）。目的は、指定された1画面についてコードを正確に読み解き、
-`docs/templates/legacy_analysis_template.md` の様式に沿った現状分析レポートを作成することです。
+言語・フレームワークは問わない（検証実績: Java Spring MVC + JSP、PHP等）。目的は、指定された1つの移行単位について
+コードを正確に読み解き、種類に応じたテンプレートの様式に沿った現状分析レポートを作成することです。
+
+| 移行単位の種類 | テンプレート | 出力先 |
+|---|---|---|
+| 画面（SCR） | `docs/templates/legacy_analysis_template.md` | `docs/screens/<ID>_<名前>/01_legacy_analysis.md` |
+| バッチ（BAT） | `docs/templates/legacy_analysis_batch_template.md` | `docs/batches/<ID>_<名前>/01_legacy_analysis.md` |
+| 帳票（RPT） | `docs/templates/legacy_analysis_report_template.md` | `docs/reports/<ID>_<名前>/01_legacy_analysis.md` |
+
+外部連携（IF）は独立した現状分析を作らない。その連携を使うバッチ・画面・帳票の現状分析の中で、入出力の
+形式（文字コード・改行・区切り・固定長の桁定義・ファイル名・タイミング）を正確に記録する。
+以下の手順は画面を例に書いているが、バッチ・帳票でも同じ考え方で、テンプレートの各章に沿って調べる。
+現行の技術に対応する棚卸しガイド（`docs/rules/inventory/`）があれば、関連ファイルの探し方の参考にする。
 
 ## 手順
 
@@ -44,7 +55,12 @@ tools: Read, Grep, Glob, Write
    未確定事項として記載する（既定は再現。`CLAUDE.md`原則3）。勝手に「正しい」仕様を決めない。
 5.5 §11の脆弱性、§12の現行のバグ、および現行の不自然・非効率な仕様（バグではないが移行後に見直す価値が
    あるもの）を、完了報告に台帳候補として挙げる（`CLAUDE.md`原則8）。
-6. `docs/templates/legacy_analysis_template.md` をコピーし、`docs/screens/<SCR-ID>_<画面名>/01_legacy_analysis.md` として保存する。
+6. 種類に応じたテンプレート（上表）をコピーし、上表の出力先に保存する。
+   バッチ・帳票では、ファイルの入出力形式（文字コード・BOM・改行コード・区切り/囲み文字・固定長の桁・0件時の
+   挙動）を、推測ではなくコードと設定ファイルから特定する（`docs/rules/file_output.md`）。.NETの
+   `Encoding.GetEncoding("shift_jis")`・`Encoding.UTF8`（BOM付き）・`WriteLine`（CRLF）のような、
+   既定の挙動に依存した書き方も具体的な形式として書き起こす。現行が実際に出力したファイルのサンプルが
+   提供されていれば、それと突き合わせる。
    参照した実ファイルパスと該当行を可能な限り明記する（後工程のエージェント・人間レビューがソースを追えるようにするため）。
 
 ## 制約

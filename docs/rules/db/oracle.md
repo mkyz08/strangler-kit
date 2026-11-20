@@ -1,7 +1,7 @@
 # DB移行ルール: Oracle → PostgreSQL
 
 接頭辞: `ORA-`。現行DBがOracleの場合に、`common.md`に加えて適用する。書式は`README.md`参照。
-「検出」欄のIDは`scripts/db-isms/oracle.patterns`のパターンIDと対応する。
+「検出」欄のIDは`scripts/rule-check/oracle.patterns`のパターンIDと対応する。
 `ORA-90`・`ORA-91`は検出専用のID（`ORA-90`: DDL・`columnDefinition`へのOracle固有の型名の残存。対応する
 ルールは§6・§8。`ORA-91`: orafceの使用。§9）。
 

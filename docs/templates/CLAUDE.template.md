@@ -8,8 +8,10 @@
 
 ## 1. プロジェクト概要
 
-- 中規模のレガシーWebシステム（目安: 数千〜数万行、画面数10〜20程度）を、React/Redux + Spring Boot構成へ、
+- レガシーWebシステム（画面・バッチ・帳票・外部連携）を、React/Redux + Spring Boot構成へ、
   設計書ファースト・AIエージェント主体で移行するためのプロジェクトです。
+- **規模モード: <標準 / 大規模>**（`kickoff-migration`で現行の規模を計測し、ユーザーが決定する。
+  `docs/rules/scale_mode.md`。目安は標準: 〜5万行・画面〜30程度、大規模: それを超える）。
 - 実装・設計・検証の大部分をAIエージェントに担わせる前提でプロジェクトを構成しています。
 - 全体計画は `docs/00_migration_plan.md`（`kickoff-migration`実行前にプロジェクト固有の内容で作成すること）
   を必ず参照してください。本ファイルとの内容の重複がある場合、詳細・背景は計画書側が正、
@@ -76,17 +78,24 @@ CORS設定漏れのようなブラウザでしか顕在化しない不具合を�
 │   ├── 00_migration_plan.md     ← 全体計画書（プロジェクト開始時に作成）
 │   ├── 01_legacy_architecture_overview.md  ← 現行アーキテクチャ概要（kickoff-migrationが作成）
 │   ├── 02_foundation_design.md  ← 共通基盤設計書（scaffold-foundationが作成、Wave1着手前に必須）
-│   ├── 03_handover.md           ← 引き継ぎドキュメント（handover-migrationが作成、全画面完了後に1回）
-│   ├── screens_inventory.md     ← 画面一覧・進捗管理表
+│   ├── 03_handover.md           ← 引き継ぎドキュメント（handover-migrationが作成、全移行単位の完了後に1回）
+│   ├── units_inventory.md       ← 移行単位一覧・進捗管理表（画面・バッチ・帳票・外部連携）
 │   ├── tables_inventory.md      ← テーブル一覧・移行管理表（現行DBの全テーブルの扱い）
 │   ├── findings_register.md     ← 課題・改善候補台帳（バグ・脆弱性・改善候補。移行後の改造のための情報）
 │   ├── templates/               ← 設計書テンプレート一式（本ツールの一部）
-│   ├── rules/db/                ← DB移行ルール集（現行DB→PostgreSQLの違い。本ツールの一部）
-│   └── screens/                 ← 画面ごとの設計書実体（<SCR-ID>_<画面名>/ 配下）
+│   ├── rules/                   ← 移行ルール集（本ツールの一部）。db/: 現行DB→PostgreSQLの違い、
+│   │                               file_output.md: ファイル入出力、inventory/: 技術別の棚卸しガイド、
+│   │                               scale_mode.md: 規模モード
+│   ├── screens/                 ← 画面ごとの設計書実体（<SCR-ID>_<画面名>/ 配下）
+│   ├── batches/                 ← バッチごとの設計書実体（<BAT-ID>_<バッチ名>/ 配下）
+│   ├── reports/                 ← 帳票ごとの設計書実体（<RPT-ID>_<帳票名>/ 配下）
+│   └── interfaces/              ← 外部連携ごとの設計書実体（<IF-ID>_<連携名>/ 配下）
 ├── legacy/                      ← 現行レガシーシステムのソース一式（配置待ち）
 ├── backend/                     ← 新Spring Bootバックエンド
 ├── frontend/                    ← 新React/Reduxフロントエンド
-├── scripts/db-isms/             ← 現行DB固有の書き方の静的検出（本ツールの一部）
+├── scripts/
+│   ├── rule-check/              ← 移行ルール違反の静的検出（本ツールの一部）
+│   └── inventory/               ← 技術別の棚卸しスクリプト（本ツールの一部）
 └── .claude/
     ├── agents/                  ← 移行用サブエージェント定義（本ツールの一部）
     └── skills/                  ← 移行ワークフロー（SKILL、本ツールの一部）
@@ -129,15 +138,18 @@ CORS設定漏れのようなブラウザでしか顕在化しない不具合を�
 
 | エージェント名 | 役割 | 入力 | 出力 |
 |---|---|---|---|
-| `legacy-analyzer` | レガシー画面のソースを読み解き現状分析書を作成 | `legacy/` 配下の該当画面ソース | `01_legacy_analysis.md` |
+| `legacy-analyzer` | 移行単位（画面・バッチ・帳票）のソースを読み解き現状分析書を作成 | `legacy/` 配下の該当ソース | `01_legacy_analysis.md` |
 | `screen-designer` | 現状分析を基に新画面（React/Redux）を設計 | `01_legacy_analysis.md` | `02_screen_design.md` |
-| `api-designer` | 新API・DB差分を設計 | `01_legacy_analysis.md`, `02_screen_design.md` | `03_api_design.md`（必要に応じ `04_db_design.md`） |
+| `batch-designer` | 現状分析を基にバッチ（Spring Batch）と、それが使う外部連携を設計 | バッチの`01_legacy_analysis.md` | `02_batch_design.md`、外部連携の`02_interface_design.md`（必要に応じ `04_db_design.md`） |
+| `report-designer` | 現状分析を基に帳票（PDF・Excel・CSV）を設計 | 帳票の`01_legacy_analysis.md` | `02_report_design.md` |
+| `api-designer` | 新API・DB差分を設計（帳票のダウンロードAPIを含む） | `01_legacy_analysis.md`, `02_screen_design.md` | `03_api_design.md`（必要に応じ `04_db_design.md`） |
 | `backend-coder` | Spring Boot側の実装 | `03_api_design.md`, `04_db_design.md` | `backend/` 配下のコード＋単体テスト |
 | `frontend-coder` | React/Redux側の実装 | `02_screen_design.md`, `03_api_design.md` | `frontend/` 配下のコード＋単体テスト |
 | `test-engineer` | テスト仕様作成・現新比較検証 | 上記設計書一式＋実装 | `05_test_spec.md`、結合/E2Eテスト |
 | `migration-reviewer` | 実装と設計書の整合性・コード品質レビュー | 実装一式・設計書一式 | レビュー結果、`06_checklist.md` 更新 |
 
-エージェントは `docs/screens/<SCR-ID>_<画面名>/` に成果物を作成・更新することを前提に動く。
+エージェントは移行単位の種類に応じたフォルダ（`docs/screens/`・`docs/batches/`・`docs/reports/`・
+`docs/interfaces/`の`<ID>_<名前>/`）に成果物を作成・更新することを前提に動く。
 
 `kickoff-migration`・`scaffold-foundation`・`handover-migration`は、個別画面ではなくプロジェクト全体を
 横断する1回限りのタスクのため、専用のサブエージェントを介さずオーケストレーター（メインエージェント）が
@@ -147,16 +159,18 @@ CORS設定漏れのようなブラウザでしか顕在化しない不具合を�
 
 | SKILL | 用途 | 実行タイミング |
 |---|---|---|
-| `kickoff-migration` | レガシー全体を棚卸し、画面一覧・優先順位・現行アーキテクチャ概要を作成 | Phase 1の開始時（`legacy/` にソース配置後）に1回 |
+| `kickoff-migration` | 規模を計測して規模モードを決め、レガシー全体を棚卸して移行単位一覧・テーブル一覧・優先順位・現行アーキテクチャ概要を作成 | Phase 1の開始時（`legacy/` にソース配置後）に1回 |
 | `scaffold-foundation` | 認証方式・状態管理方針等を共通基盤設計書として確定し、backend/frontendの雛形を作成 | Phase 1.5（`kickoff-migration`完了後、Wave1着手前）に1回 |
 | `migrate-screen` | 1画面分の移行を10ステップサイクルで一気通貫に実行 | 画面ごとにPhase 2で実行（`scaffold-foundation`完了後） |
-| `verify-migration` | 特定画面の現新比較検証を単独で再実行 | 実装修正後の再検証、リリース判定前の最終確認など |
-| `handover-migration` | 開発・保守担当者向けの引き継ぎドキュメント（`docs/03_handover.md`）を作成 | 全Wave（全画面）のリリース判定承認後に1回 |
+| `migrate-batch` | バッチ1本（と、それが使う外部連携）の移行を同じサイクルで実行 | バッチごとにPhase 2で実行 |
+| `migrate-report` | 帳票1件の移行を同じサイクルで実行 | 帳票ごとにPhase 2で実行 |
+| `verify-migration` | 特定の移行単位の現新比較検証を単独で再実行 | 実装修正後の再検証、リリース判定前の最終確認など |
+| `handover-migration` | 開発・保守担当者向けの引き継ぎドキュメント（`docs/03_handover.md`）を作成 | 全Wave（全移行単位）のリリース判定承認後に1回 |
 
 `migrate-screen` は `docs/02_foundation_design.md` が存在しない場合、`scaffold-foundation` が未実施と判断して
 先にそちらの実行を確認する（認証方式・状態管理方針を画面ごとに個別判断させないため）。
-`handover-migration`は`docs/screens_inventory.md`の全画面ステータスが「完了」または「スコープ外」
-（ユーザーが明示的に移行しないと決めた画面）であることを前提とする。それ以外の未完了画面があれば実行前に
+`handover-migration`は`docs/units_inventory.md`の全移行単位のステータスが「完了」または「スコープ外」
+（ユーザーが明示的に移行しないと決めた単位）であることを前提とする。それ以外の未完了画面があれば実行前に
 ユーザーへ確認する。「スコープ外」はAIエージェントが自己判断で付与してはならない。
 
 ## 7. 設計書格納規約
@@ -173,9 +187,17 @@ docs/screens/SCR-001_ログイン/
 └── 06_checklist.md
 ```
 
-`SCR-ID` は `docs/screens_inventory.md` で採番・管理する。
+バッチ・帳票・外部連携も同じ考え方で、以下のファイル名に統一する（`03_api_design.md`はAPIが必要な場合のみ）。
 
-現行DBの全テーブルの扱い（移行する/移行しない/未定）と、新スキーマに作成・変更した画面は
+```
+docs/batches/BAT-001_<バッチ名>/      01_legacy_analysis.md, 02_batch_design.md, (03_api_design.md), (04_db_design.md), 05_test_spec.md, 06_checklist.md
+docs/reports/RPT-001_<帳票名>/        01_legacy_analysis.md, 02_report_design.md, (03_api_design.md), (04_db_design.md), 05_test_spec.md, 06_checklist.md
+docs/interfaces/IF-001_<連携名>/      02_interface_design.md（その連携を最初に移行する単位の中で作成）
+```
+
+IDは `docs/units_inventory.md` で採番・管理する（`SCR-`・`BAT-`・`RPT-`・`IF-`＋3桁連番）。
+
+現行DBの全テーブルの扱い（移行する/移行しない/未定）と、新スキーマに作成・変更した単位は
 `docs/tables_inventory.md`で管理する。`04_db_design.md`はその画面の差分のみを扱うため、テーブル全体を
 見渡すときは同ファイルを起点にする。「移行しない」はユーザーの明示的な指示でのみ付与する。
 
@@ -190,7 +212,7 @@ docs/screens/SCR-001_ログイン/
   集約し、統一エラー形式`{code, message, details}`に従う。
 - DB: `docs/02_foundation_design.md` §5（DB移行方針）と`docs/rules/db/`のルール集に従う。型対応・空文字・
   照合順序・タイムゾーン等を画面ごとに判断しない。原則JPAで書き、現行のSQLをそのまま移植しない。
-  `scripts/db-isms/check.sh`の要確認箇所は`migration-reviewer`が1件ずつ判断する。
+  `scripts/rule-check/check.sh`の要確認箇所は`migration-reviewer`が1件ずつ判断する。
 - 命名・Lint/Formatterルールの詳細、および§2の既定値からの変更点はPhase 1（`kickoff-migration`/
   `scaffold-foundation`）確定後に追記する。
 - **テスト層の使い分け**: 単体テスト（Vitest/JUnit）とcurlでの結合確認は「ロジックが正しいか」を検証する。

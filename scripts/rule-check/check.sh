@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# 現行DB固有の書き方が新システムのコードに残っていないかを検出する。
+# 移行ルール（docs/rules/）に反する書き方が新システムのコードに残っていないかを検出する。
 #
-# 使い方: scripts/db-isms/check.sh <ルール集名> <検査対象ディレクトリ...>
-#   例:   scripts/db-isms/check.sh oracle backend
-#   ルール集名: oracle 等（<名前>.patterns）。共通ルールのみなら common。
+# 使い方: scripts/rule-check/check.sh <ルール集名[,ルール集名...]> <検査対象ディレクトリ...>
+#   例:   scripts/rule-check/check.sh oracle,file backend
+#   ルール集名: oracle（docs/rules/db/oracle.md）、file（docs/rules/file_output.md）等の
+#   <名前>.patterns。common（docs/rules/db/common.md）は常に適用される。共通ルールのみなら common。
 #
 # 終了コード: 0=ヒットなし / 1=要確認箇所あり / 2=使い方の誤り
 # ヒットは違反ではなく要確認箇所。migration-reviewerが1件ずつ判断し、06_checklist.mdに記録する。
@@ -15,16 +16,18 @@ if [ $# -lt 2 ]; then
   echo "使い方: $0 <ルール集名> <検査対象ディレクトリ...>" >&2
   exit 2
 fi
-pack="$1"; shift
+packs="$1"; shift
 
 files=("$dir/common.patterns")
-if [ "$pack" != "common" ]; then
+IFS=',' read -ra names <<< "$packs"
+for pack in "${names[@]}"; do
+  [ "$pack" = "common" ] && continue
   if [ ! -f "$dir/$pack.patterns" ]; then
     echo "ルール集が見つかりません: $dir/$pack.patterns" >&2
     exit 2
   fi
   files+=("$dir/$pack.patterns")
-fi
+done
 
 hits=0
 while IFS=$'\t' read -r id flag regex desc; do
@@ -42,7 +45,7 @@ while IFS=$'\t' read -r id flag regex desc; do
 done < <(cat "${files[@]}")
 
 if [ "$hits" -gt 0 ]; then
-  echo "要確認箇所: ${hits}件（docs/rules/db/ の該当ルールIDを参照）"
+  echo "要確認箇所: ${hits}件（docs/rules/ の該当ルールIDを参照）"
   exit 1
 fi
 echo "要確認箇所: 0件"

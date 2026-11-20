@@ -10,7 +10,7 @@ AIエージェントはDB製品ごとの違いを知識としては持ってい�
    確定し、`docs/02_foundation_design.md` §5に記録する。画面ごとにAIが判断しない。
 2. **ルールIDで参照する**: 各ルールにIDを振り、現状分析（`01`）・DB設計（`04`）・テスト仕様（`05`）・
    レビュー（`06`）がIDで同じルールを指す。
-3. **機械的に検出する**: `scripts/db-isms/check.sh`による静的検出と、実PostgreSQL（Testcontainers）での
+3. **機械的に検出する**: `scripts/rule-check/check.sh`による静的検出と、実PostgreSQL（Testcontainers）での
    テストで、ルール違反を人手やAIの注意力に頼らず検出する。
 
 ## 対象範囲
@@ -29,8 +29,8 @@ AIエージェントはDB製品ごとの違いを知識としては持ってい�
 |---|---|---|
 | `common.md` | 現行DB製品によらず共通のルール（`DB-xx`） | 常に適用 |
 | `oracle.md` | Oracle固有のルール（`ORA-xx`） | 現行DBがOracleの場合 |
-| `../../../scripts/db-isms/common.patterns` | 共通の静的検出パターン | 常に適用 |
-| `../../../scripts/db-isms/oracle.patterns` | Oracle固有の静的検出パターン | 現行DBがOracleの場合 |
+| `../../../scripts/rule-check/common.patterns` | 共通の静的検出パターン | 常に適用 |
+| `../../../scripts/rule-check/oracle.patterns` | Oracle固有の静的検出パターン | 現行DBがOracleの場合 |
 
 現行DBがPostgreSQLの場合は`common.md`のうち該当するもの（主にDB内ロジックの扱い、バージョン差）のみ
 適用する。
