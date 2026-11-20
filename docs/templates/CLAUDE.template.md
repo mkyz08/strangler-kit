@@ -138,8 +138,9 @@ CORS設定漏れのようなブラウザでしか顕在化しない不具合を�
 
 `migrate-screen` は `docs/02_foundation_design.md` が存在しない場合、`scaffold-foundation` が未実施と判断して
 先にそちらの実行を確認する（認証方式・状態管理方針を画面ごとに個別判断させないため）。
-`handover-migration`は`docs/screens_inventory.md`の全画面ステータスが「完了」であることを前提とする。
-未完了画面があれば実行前にユーザーへ確認する。
+`handover-migration`は`docs/screens_inventory.md`の全画面ステータスが「完了」または「スコープ外」
+（ユーザーが明示的に移行しないと決めた画面）であることを前提とする。それ以外の未完了画面があれば実行前に
+ユーザーへ確認する。「スコープ外」はAIエージェントが自己判断で付与してはならない。
 
 ## 7. 設計書格納規約
 
