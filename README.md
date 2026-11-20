@@ -56,7 +56,8 @@
 │       ├── db/             DB移行ルール（common.md: 共通 / oracle.md: Oracle固有）
 │       ├── file_output.md  ファイル入出力（CSV・固定長・Excel・PDF）のルール
 │       ├── inventory/      技術別の棚卸しガイド（dotnet_framework.md）
-│       └── scale_mode.md   規模モード（標準 / 大規模）の定義
+│       ├── scale_mode.md   規模モード（標準 / 大規模）の定義
+│       └── parallel_sessions.md 複数セッションでの並行作業の運用ルール
 ├── scripts/
 │   ├── rule-check/         ← 移行ルール違反の静的検出（check.sh と *.patterns）
 │   └── inventory/          ← 技術別の棚卸しスクリプト（dotnet.sh）
@@ -65,7 +66,8 @@
     │                           report-designer, api-designer, backend-coder, frontend-coder,
     │                           test-engineer, migration-reviewer）
     └── skills/             ← 移行ワークフロー（kickoff-migration, scaffold-foundation, migrate-screen,
-                                migrate-batch, migrate-report, verify-migration, handover-migration）
+                                migrate-batch, migrate-report, integrate-unit, verify-migration,
+                                handover-migration）
 ```
 
 エージェント・SKILLの役割の詳細は `docs/templates/CLAUDE.template.md` を参照してください。
@@ -80,6 +82,8 @@
 5. `/scaffold-foundation` を実行し、認証方式・状態管理方針等の共通基盤を確定・実装する（Phase 1.5）。
 6. 移行単位ごとに `/migrate-screen <SCR-ID>`・`/migrate-batch <BAT-ID>`・`/migrate-report <RPT-ID>` を実行し、
    標準10ステップサイクルで移行する（Phase 2）。
+   複数のClaude Codeセッションで並行して進める場合は、`docs/rules/parallel_sessions.md`に従い
+   セッションごとにgit worktreeを分け、リリース判定の承認後に`/integrate-unit <ID>`でmainに取り込みます。
 7. 全Wave（全移行単位）のリリース判定が完了したら、`/handover-migration` を実行し、開発・保守担当者向けの
    引き継ぎドキュメント（`docs/03_handover.md`）を作成する。
 

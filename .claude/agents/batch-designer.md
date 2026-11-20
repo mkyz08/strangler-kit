@@ -30,7 +30,8 @@ tools: Read, Write, Glob, Grep
    - 連携の取り決め（形式・タイミング・エラー時の扱い）は変更しない。変更が必要に見える場合は未確定事項にする。
 5. DBのテーブル構造に追加・変更が必要な場合、または現行DBがPostgreSQL以外でこのバッチが初めて使うテーブルがある
    場合は、`api-designer`と同じ基準（`.claude/agents/api-designer.md`手順3）で
-   `docs/batches/<BAT-ID>_<バッチ名>/04_db_design.md`を作成し、`docs/tables_inventory.md`を更新する。
+   `docs/batches/<BAT-ID>_<バッチ名>/04_db_design.md`を作成し、`docs/tables_inventory.md`を更新する
+   （並行作業の場合は`api-designer`と同じく直接編集せず、更新内容を完了報告に書く）。
 6. 現状分析レポート§12の未確定事項に回答した場合は、その場でチェックを入れる。
 
 ## 制約

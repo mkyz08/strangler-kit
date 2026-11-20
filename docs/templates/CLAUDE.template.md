@@ -12,6 +12,9 @@
   設計書ファースト・AIエージェント主体で移行するためのプロジェクトです。
 - **規模モード: <標準 / 大規模>**（`kickoff-migration`で現行の規模を計測し、ユーザーが決定する。
   `docs/rules/scale_mode.md`。目安は標準: 〜5万行・画面〜30程度、大規模: それを超える）。
+- **並行作業: <する / しない>**（複数のClaude Codeセッションで別々の移行単位を同時に進めるか。
+  `scaffold-foundation`でユーザーが決定する。「する」場合は`docs/rules/parallel_sessions.md`に従い、
+  移行作業は作業用worktreeで行い、mainへの取り込みは`integrate-unit`で1セッションずつ行う）。
 - 実装・設計・検証の大部分をAIエージェントに担わせる前提でプロジェクトを構成しています。
 - 全体計画は `docs/00_migration_plan.md`（`kickoff-migration`実行前にプロジェクト固有の内容で作成すること）
   を必ず参照してください。本ファイルとの内容の重複がある場合、詳細・背景は計画書側が正、
@@ -85,7 +88,7 @@ CORS設定漏れのようなブラウザでしか顕在化しない不具合を�
 │   ├── templates/               ← 設計書テンプレート一式（本ツールの一部）
 │   ├── rules/                   ← 移行ルール集（本ツールの一部）。db/: 現行DB→PostgreSQLの違い、
 │   │                               file_output.md: ファイル入出力、inventory/: 技術別の棚卸しガイド、
-│   │                               scale_mode.md: 規模モード
+│   │                               scale_mode.md: 規模モード、parallel_sessions.md: 並行作業
 │   ├── screens/                 ← 画面ごとの設計書実体（<SCR-ID>_<画面名>/ 配下）
 │   ├── batches/                 ← バッチごとの設計書実体（<BAT-ID>_<バッチ名>/ 配下）
 │   ├── reports/                 ← 帳票ごとの設計書実体（<RPT-ID>_<帳票名>/ 配下）
@@ -164,6 +167,7 @@ CORS設定漏れのようなブラウザでしか顕在化しない不具合を�
 | `migrate-screen` | 1画面分の移行を10ステップサイクルで一気通貫に実行 | 画面ごとにPhase 2で実行（`scaffold-foundation`完了後） |
 | `migrate-batch` | バッチ1本（と、それが使う外部連携）の移行を同じサイクルで実行 | バッチごとにPhase 2で実行 |
 | `migrate-report` | 帳票1件の移行を同じサイクルで実行 | 帳票ごとにPhase 2で実行 |
+| `integrate-unit` | 並行作業時に、リリース判定が承認された作業用ブランチをmainに取り込む（追従・衝突解消・全テスト） | 並行作業をする場合、各移行単位のリリース判定承認後（1セッションずつ） |
 | `verify-migration` | 特定の移行単位の現新比較検証を単独で再実行 | 実装修正後の再検証、リリース判定前の最終確認など |
 | `handover-migration` | 開発・保守担当者向けの引き継ぎドキュメント（`docs/03_handover.md`）を作成 | 全Wave（全移行単位）のリリース判定承認後に1回 |
 

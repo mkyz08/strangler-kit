@@ -21,6 +21,7 @@ description: バッチ（BAT）1本の移行を「現状分析→設計→実装
    バッチが依存する移行単位（「関連する移行単位」欄。共通の業務ロジックを持つ画面、出力する帳票等）が
    未完了の場合は、先に移行するか、このバッチで共通部分を作るかをユーザーに確認する。
    フォルダ`docs/batches/<BAT-ID>_<バッチ名>/`を作成する。
+   並行作業の場合の着手の宣言は`migrate-screen`のステップ0と同じ（`docs/rules/parallel_sessions.md` §2）。
 
 1. **現状分析**: `legacy-analyzer`を呼び出し、`docs/templates/legacy_analysis_batch_template.md`の様式で
    `01_legacy_analysis.md`を作成させる。ステータスを「分析中」→完了後「設計中」に更新する。
@@ -52,7 +53,8 @@ description: バッチ（BAT）1本の移行を「現状分析→設計→実装
 8. **リリース判定（人間承認ゲート）**: `migrate-screen`のステップ8と同じ。
 
 9. 承認後、ステータスを「完了」に更新する。このバッチが実装した外部連携があれば、`docs/units_inventory.md`
-   「外部連携一覧」の該当行に完了を反映して、終了報告する。
+   「外部連携一覧」の該当行に完了を反映して、終了報告する。並行作業の場合は`migrate-screen`のステップ9と同じく
+   `integrate-unit`でmainに取り込む。
 
 ## 注意事項
 

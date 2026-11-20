@@ -48,6 +48,11 @@ description: Phase 1.5（共通基盤構築）を実行する。認証方式・�
    Java側の文字コード名を確定させる（`docs/rules/file_output.md` FILE-01）。現行のジョブスケジューラの
    定義・外部連携の取り決めなど、`kickoff-migration`で未確定のまま残った事項もここで改めて確認する。
 
+   **並行作業（複数セッション）をするかも同じ一括確認に含める**（テンプレート§4）。する場合は
+   `docs/rules/parallel_sessions.md`の運用（worktree、着手の宣言、`integrate-unit`での取り込み）を説明し、
+   セッションの分担の単位とポート番号の割り当てを決める。決定を`CLAUDE.md` §1に「並行作業: する / しない」
+   として記録する。
+
 3. ユーザーの回答をもとに `docs/templates/foundation_design_template.md` に従い
    `docs/02_foundation_design.md` を作成する。既定値をそのまま採用した項目・変更した項目の両方について、
    理由（既定値を踏襲した／ユーザーが選択した、等）を簡潔に添える。
@@ -64,10 +69,15 @@ description: Phase 1.5（共通基盤構築）を実行する。認証方式・�
    Spring Batchの基盤（メタデータテーブルのFlywayマイグレーション、起動方式・終了コードの共通処理）、
    ファイル入出力の共通ユーティリティ（文字コード・改行コードの定数、CSV・固定長の書き出し）、帳票生成の
    共通部品（日本語フォントの組み込みを含む）も作成させる。動作確認として、空のサンプルジョブを1つ
-   `java -jar`で起動し、終了コードが返ることを確認する。
+   `java -jar`で起動し、終了コードが返ることを確認する。並行作業をする場合は、ポート番号・コンテナ名を
+   `.env`の変数から読む設定（`application.yml`・`docker-compose.yml`・`vite.config.ts`・
+   `playwright.config.ts`）、`.env`のGit管理外設定と`.env.example`、`.gitattributes`の
+   `docs/findings_register.md merge=union`（`docs/rules/parallel_sessions.md` §3）、機能ごとに分けられる例外ハンドラ・認可設定の
+   構成も作成させる（フロントエンド側のルート・メニューの自動収集は`frontend-coder`に作成させる）。
 
 6. 同様に `frontend-coder` を「共通基盤構築タスク」として呼び出し、フロントエンドのプロジェクト雛形・
-   ルーティング・Redux store初期構成・共通APIクライアント・共通レイアウトに加えて、**Playwright E2E基盤**
+   ルーティング（機能ごとのルート定義・メニュー定義を自動的に集める構成。§3）・Redux store初期構成・
+   共通APIクライアント・共通レイアウトに加えて、**Playwright E2E基盤**
    （`@playwright/test`導入、`playwright.config.ts`、`e2e/`ディレクトリ、`npm run test:e2e`スクリプト。
    `docs/02_foundation_design.md`のE2E既定値を参照）も作成させる（backend-coderと並列実行可）。
 

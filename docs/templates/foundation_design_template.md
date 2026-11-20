@@ -43,7 +43,10 @@ Wave 1（画面移行）着手前に一度だけ確定させる、全画面共�
   repository,entity,dto}`。レイヤー単位の巨大パッケージにしない）:
 - 共通例外ハンドリング方式とエラーレスポンス形式（既定値: `@RestControllerAdvice`に集約。
   レスポンス形式 `{ "code": "string", "message": "string", "details": [] }`）:
-- DBマイグレーションツール（既定値: Flyway。シンプルな増分マイグレーションに向き学習コストが低いため）:
+- DBマイグレーションツール（既定値: Flyway。シンプルな増分マイグレーションに向き学習コストが低いため）と
+  バージョン番号の形式（既定値: 日時形式`V<yyyyMMddHHmmss>__<移行単位ID>_<内容>.sql`。共通基盤の初期スキーマは
+  `V1__init.sql`等でよい。連番にすると並行して実装している単位どうしで番号が衝突するため。並行作業をする場合は
+  開発・テスト用の設定で`spring.flyway.out-of-order: true`にする）:
 - 共通バリデーション方針（既定値: Bean Validation（`jakarta.validation`）をDTOに付与）:
 - CORS設定（既定値: フロントエンドの開発用オリジン（例: `http://localhost:5173`）を`CorsConfigurationSource`で
   明示的に許可する。**設定を省略すると、単体テスト・curlはすべて通過するのに実際のブラウザからは接続できない
@@ -75,7 +78,9 @@ Wave 1（画面移行）着手前に一度だけ確定させる、全画面共�
   Redux Toolkit最新版）:
 - ディレクトリ構成（既定値: 機能単位。`src/features/<screen機能ドメイン>/` ＋ 共通部分
   （`src/app/`, `src/components/common/`））:
-- ルーティング方針（既定値: React Router v6、data router方式）:
+- ルーティング方針（既定値: React Router v6、data router方式。ルート定義・メニュー定義は機能
+  （`src/features/<機能>/`）ごとのファイルに置き、共通側は`import.meta.glob`等で自動的に集める。中央の
+  ルーティング定義を画面ごとに編集しない。並行して実装している画面どうしの衝突と、取り込み時の欠落を防ぐため）:
 - 状態管理方針（既定値: RTK Queryを標準採用。`createSlice`は認証状態等UIローカルな状態にのみ使用）:
 - 共通APIクライアント設計（既定値: RTK Queryの`baseQuery`。ベースURL・`Authorization`ヘッダ付与・
   401時の自動ログアウトを共通化）:
@@ -107,6 +112,12 @@ Wave 1（画面移行）着手前に一度だけ確定させる、全画面共�
 - ローカル開発用DB（既定値: Docker Compose、`postgres:<§5で確定したメジャーバージョン>-alpine`。ローカルにPostgreSQLサーバーが
   無くても即座に開発着手できるようにする）:
 - 新旧並行稼働時のルーティング方式（画面単位でのカットオーバーをどう実現するか）:
+- **並行作業（複数セッション）をするか**（既定値: しない。する場合は`docs/rules/parallel_sessions.md`に従い、
+  以下も決める）:
+  - セッションの分担の単位（既定値: 大規模モードではサブシステム単位）:
+  - worktreeごとのポート番号・コンテナ名の割り当て（既定値: `.env`の`BACKEND_PORT`・`FRONTEND_PORT`・`DB_PORT`・
+    `COMPOSE_PROJECT_NAME`をセッション番号Nに対して`8080+N`・`5173+N`・`5432+N`・`<プロジェクト名>-sN`）:
+  - バックエンドの共有クラス（例外ハンドラ・認可設定）を機能ごとに分ける構成（`docs/rules/parallel_sessions.md` §3）:
 
 ## 5. DB移行方針
 
