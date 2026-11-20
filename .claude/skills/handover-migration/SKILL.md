@@ -40,7 +40,7 @@ description: 全画面（Wave）の移行完了後に1回、開発・保守担�
    - `CLAUDE.md`、`docs/00_migration_plan.md`
    - `docs/01_legacy_architecture_overview.md`
    - `docs/02_foundation_design.md`
-   - `docs/screens_inventory.md`、`docs/tables_inventory.md`
+   - `docs/screens_inventory.md`、`docs/tables_inventory.md`、`docs/findings_register.md`
    - `docs/screens/<SCR-ID>_<画面名>/04_db_design.md`（存在する画面分。データ移行時の変換要件を集約するため）
    - `docs/screens/<SCR-ID>_<画面名>/06_checklist.md`（全画面分。特に「未解消の指摘事項」表。
      個別画面の`06_checklist.md`が欠けている場合はその画面をスキップし最終報告に記載する）
@@ -82,6 +82,26 @@ description: 全画面（Wave）の移行完了後に1回、開発・保守担�
    決定日・理由を添える）を§6.3に記載する。「スコープ外」画面の`04_db_design.md`が残っている
    場合、その画面のテーブルが移行後スキーマに存在するかを確認し、存在しないものは対象外である旨を記す。
 
+6.5 **重複コードの検出と、移行後の改造に向けた情報の作成**: 画面ごとのレビューでは画面をまたいだ重複を
+   見落としやすいため、全画面完了後にここで1回だけ機械的に検出する。
+   - 重複コード検出ツール**jscpd**（Java・TypeScript等に対応）を実行する。既定のコマンド:
+     `npx --yes jscpd@5 --min-tokens 50 --reporters console,json --output <作業用ディレクトリ>
+     --ignore "**/*.test.*,**/*Test.java,**/e2e/**" backend/src/main frontend/src`
+     （テストコード・自動生成コードは対象外にする。重複箇所の一覧は`json`レポートの`duplicates`に出る。
+     `markdown`レポートは集計のみで箇所が出ないため使わない。レポートはプロジェクトに含めず、要約を記載する）。
+   - **検出結果はそのまま台帳に載せず、1件ずつ実コードを見て選別する。** jscpdは字面の一致を検出するため、
+     ファイル先頭の`package`/`import`文・アノテーションの並び、エンティティ・DTOの定型的なフィールド定義、
+     Controllerの定型的な宣言部が多数ヒットする（Kanboard検証では27件中おおむね半数がこの種の定型部分。
+     `--ignore-pattern`では除外できなかった）。これらは対象外とし、業務処理・権限チェック・データ取得処理・
+     画面部品（ページング、エラー表示等）の重複だけを「新システムの改善候補」として`docs/findings_register.md`
+     に追記する。同じ部品が3画面以上で重複している等、まとまりのあるものは1項目にまとめる。**移行中のため
+     コードは修正しない。**
+   - Node.jsが無い等で実行できない場合は、その理由を§7.2に書き、各画面の`migration-reviewer`が
+     報告した重複のみで作成する。
+   - `docs/findings_register.md`を分類ごとに要約し、`docs/03_handover.md` §7を作成する。台帳が存在しない
+     場合（本台帳の導入前に開始したプロジェクト等）は、各画面の`01_legacy_analysis.md` §11・§12、
+     `02_screen_design.md` §10、`06_checklist.md`から拾える範囲で台帳を作成してから要約する。
+
 7. **修正時の参照先の整理**: `CLAUDE.md`（進め方の大原則、コーディング規約）、`docs/screens/<SCR-ID>_<画面名>/`
    の各ファイルの役割、既存SKILL（新規画面追加時は`migrate-screen`、実装修正後の再検証は`verify-migration`
    がそのまま流用できる旨）を、修正・追加開発を行う後任者向けに簡潔に案内する。
@@ -105,7 +125,7 @@ description: 全画面（Wave）の移行完了後に1回、開発・保守担�
   エージェント・人間は、その変更が`docs/03_handover.md`の該当箇所（§4主要設計判断、§6既知の制約）に
   影響するか確認し、影響する場合は該当箇所を直接更新する（全文再生成は不要。差分箇所のみ修正）。
 - 本SKILLを再実行する場合、ステップ1〜7を再実施したうえで既存の`docs/03_handover.md`との差分のみ更新し、
-  §8変更履歴に「何が・なぜ変わったか」を追記する。
+  §9変更履歴に「何が・なぜ変わったか」を追記する。
 - `docs/03_handover.md`冒頭（§0）に「作成日」「最終更新日」「元にした各ドキュメントの更新日」を明記し、
   読者が鮮度を自己判断できるようにする。
 
