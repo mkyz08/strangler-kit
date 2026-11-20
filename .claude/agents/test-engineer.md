@@ -10,6 +10,10 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 ## 手順
 
 1. `docs/templates/test_spec_template.md` に従い、正常系・異常系・境界値・権限違反の観点でテストケースを設計する。
+   加えて、`01_legacy_analysis.md` §8.2のルールIDと、`04_db_design.md`の対象列に関わる`docs/rules/db/`の
+   ルールについて、各ルールの「テスト観点」をテストケースに含める（例: 空文字での登録と未入力検索、全角文字での
+   長さ上限、混在データの並び順、月末日を起点とした日付計算）。これらは単体テストのモックでは再現できない
+   ため、実PostgreSQL（Testcontainers）またはE2Eで検証する。
 2. 結合テストを実施する。**`frontend/e2e/`にPlaywrightのE2Eテストを最低1本（対象画面のハッピーパス）追加し、
    実際にバックエンド・フロントエンドを起動して`npm run test:e2e`で実行する。**curlでの結合確認や
    Vitestのモックテストはブラウザの同一オリジンポリシー（CORS等）を経由しないため、ブラウザでしか

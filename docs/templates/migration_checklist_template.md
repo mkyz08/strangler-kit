@@ -7,13 +7,13 @@
 | 1 | 現状分析完了（`01_legacy_analysis.md`） | | | | |
 | 2 | 画面設計書作成完了（`02_screen_design.md`） | | | | |
 | 3 | API設計書作成完了（`03_api_design.md`） | | | | |
-| 4 | DB設計確認完了（該当する場合 `04_db_design.md`） | | | | |
+| 4 | DB設計確認完了（該当する場合 `04_db_design.md`、`docs/tables_inventory.md`の更新） | | | | |
 | 5 | **設計レビュー承認（人間）** | | | | |
 | 6 | バックエンド実装完了＋単体テスト | | | | |
 | 7 | フロントエンド実装完了＋単体テスト | | | | |
 | 8 | 結合テスト・E2Eテスト完了（Playwright、`frontend/e2e/`） | | | | |
 | 9 | 現新比較検証完了（`05_test_spec.md`） | | | | |
-| 10 | コードレビュー完了（`migration-reviewer`） | | | | |
+| 10 | コードレビュー完了（`migration-reviewer`。DB移行ルールの静的検出`scripts/db-isms/check.sh`を含む） | | | | |
 | 11 | ドキュメント更新完了（設計書と実装の乖離なし） | | | | |
 | 12 | **リリース判定承認（人間）** | | | | |
 

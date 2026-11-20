@@ -21,10 +21,15 @@ SKILL `scaffold-foundation` から、個別画面ではなく `docs/02_foundatio
 
 **アプリケーション全体のコンテキストロードテストを1件追加する。** `@SpringBootTest`で
 `ApplicationContext`が実際に起動できることだけを確認する最小限のテスト（`contextLoads()`のみで中身は空でよい）
-を`src/test/java/<basePackage>/ApplicationContextLoadTest.java`に追加する。DBはH2インメモリ
-（`com.h2database:h2`をtestスコープで追加、`src/test/resources/application.yml`で
-`spring.datasource.url: jdbc:h2:mem:...;MODE=PostgreSQL`・`spring.jpa.hibernate.ddl-auto: create-drop`・
-`spring.flyway.enabled: false`を設定）を使い、Docker Compose不要で実行できるようにする。**理由**:
+を`src/test/java/<basePackage>/ApplicationContextLoadTest.java`に追加する。DBは**Testcontainersの実PostgreSQL**
+（`org.testcontainers:postgresql`と`spring-boot-testcontainers`をtestスコープで追加し、`@ServiceConnection`で
+接続する。イメージは`docs/02_foundation_design.md` §5で確定したPostgreSQLのメジャーバージョン）を使い、**Flywayを有効にしたまま`spring.jpa.hibernate.ddl-auto:
+validate`で起動する**。これにより、DI配線に加えて、Flywayのマイグレーション（実際のテーブル定義）とエンティティの
+食い違い（型・列名の不一致）も起動時に検出できる。コンテナはテスト全体で1つを共有する共通基底クラス・設定として
+用意し、以降の画面のリポジトリテストも同じ土台を使う。**H2は使わない**（H2を使うとFlywayを無効にして
+Hibernateにスキーマを自動生成させることになり、実際のテーブル定義を検証できない。またH2のPostgreSQL互換
+モードは挙動が異なり、現行DBとの違いに起因する不具合を検出できない。`docs/rules/db/common.md` DB-21）。
+Docker Composeの起動は不要だが、Docker自体は必要。**理由**:
 各画面の`@WebMvcTest`スライステストはBeanをモック化するため、複数画面が並行して別パッケージに
 同名クラス（例: 複数パッケージにそれぞれ`PetRepository`を作った場合の`BeanDefinitionOverrideException`）を
 作ってしまうSpring Bean名衝突や、DI配線ミスを一切検出できない。この種の不具合は実際に
@@ -38,6 +43,12 @@ DATE/TIMESTAMP型へ正規化せず数値型のまま踏襲する場合、既定
 その単位を設計書に明記すること（**理由**: 列の型だけからは単位が判別できず、後続の個別画面実装で
 「現行踏襲だろう」と異なる単位を独自に仮定してしまうと、日時が異常な未来日として表示される不具合になる。
 JSON自体は正しく返るため気づきにくい。過去に実例あり）。
+
+**DB移行方針（`docs/02_foundation_design.md` §5）を共通基盤として実装する。** 具体的には、照合順序・
+タイムゾーンの設定（Docker Compose・`application.yml`・JVM）、空文字の正規化を行う場合の共通処理、
+採番方式（`allocationSize`とシーケンスの一致）、Testcontainersの実PostgreSQLを使うテストの共通土台
+（`@ServiceConnection`等。以降の画面のリポジトリテストが継承・流用できる形）を用意する。§5の内容を
+個別画面の実装に委ねない。
 
 **サービス層で`@Transactional`が必要なケースを見落とさない。** エンティティを取得→フィールドを変更→
 `repository.save(...)`→保存後のインスタンスから遅延ロード（`@OneToMany`/`@ManyToOne`等）のフィールド・
@@ -57,6 +68,16 @@ JSON自体は正しく返るため気づきにくい。過去に実例あり）�
    既存ファイルを確認してから、空いている次の番号を採番する**（他画面の実装が並行して進んでいる場合、
    DB設計書が想定していた番号は既に使われていることがある。その場合は実際に採番した番号をDB設計書の
    想定値と異なっていても構わないが、著しく乖離する場合は報告する）。
+2.5 **DB移行ルールを守る。** `docs/02_foundation_design.md` §5の決定事項と、`docs/rules/db/`の
+   `common.md`・現行DB製品のルール集に従う。特に次の点は画面ごとに判断しない。
+   - 原則JPA（JPQL/派生クエリ）で書き、ネイティブSQLはAPI設計書に理由がある場合のみ使う。現行のSQLを
+     そのまま移植しない（DB-20）。`@Lob`は使わない（DB-22）。
+   - 現行がSQL内で行っていた計算・日付処理をJavaへ移す場合、整数除算の切り捨てや月末日の扱いなど、
+     ルール集の該当ルールに従って現行の結果を再現する（DB-23、ORA-11等）。
+   - 現行DB内ロジック（`01_legacy_analysis.md` §8.1）はAPI設計書の記載どおりService層で実装する。
+   - DBを使うテストは、共通基盤のTestcontainersの土台を使い実PostgreSQLで行う。H2を追加しない（DB-21）。
+   - 実装後に`scripts/db-isms/check.sh`（コマンドは§5参照）を実行し、ヒットがあれば修正するか、
+     問題ない理由を完了報告に書く。
 3. バリデーション、権限制御、エラーレスポンスをAPI設計書の記載通りに実装する。設計書に記載のない仕様を追加しない。
 4. Service層を中心に単体テストを作成する。既存のテストフレームワーク・アサーションスタイルがあれば踏襲する。
 5. 実装中に設計書との矛盾や実現困難な点を発見した場合は、実装を進めず報告する（設計書を無断で変更しない）。

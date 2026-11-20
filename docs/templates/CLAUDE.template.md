@@ -40,8 +40,9 @@
 | 認証 | Spring Security + JWT（レスポンスボディでトークン返却、`localStorage`等への永続化はしない） |
 | バリデーション | Bean Validation（`jakarta.validation`） |
 | エラーハンドリング | `@RestControllerAdvice`、統一形式 `{code, message, details}` |
-| テスト | JUnit 5 + Mockito + AssertJ + `spring-boot-starter-test`（`@WebMvcTest`でController層をスライステスト） |
-| ローカルDB | Docker Compose（`postgres:16-alpine`） |
+| テスト | JUnit 5 + Mockito + AssertJ + `spring-boot-starter-test`（`@WebMvcTest`でController層をスライステスト）。テストDBはTestcontainersの実PostgreSQLに統一し、H2は使わない（H2では実際のテーブル定義も現行DBとの挙動の違いも検証できない） |
+| PostgreSQL | 最新の安定版メジャーバージョン（`scaffold-foundation`実行時点で確認して番号を確定。本番・ローカル・テストで統一） |
+| ローカルDB | Docker Compose（`postgres:<確定したメジャーバージョン>-alpine`） |
 
 **フロントエンド既定値**
 
@@ -77,11 +78,14 @@ CORS設定漏れのようなブラウザでしか顕在化しない不具合を�
 │   ├── 02_foundation_design.md  ← 共通基盤設計書（scaffold-foundationが作成、Wave1着手前に必須）
 │   ├── 03_handover.md           ← 引き継ぎドキュメント（handover-migrationが作成、全画面完了後に1回）
 │   ├── screens_inventory.md     ← 画面一覧・進捗管理表
+│   ├── tables_inventory.md      ← テーブル一覧・移行管理表（現行DBの全テーブルの扱い）
 │   ├── templates/               ← 設計書テンプレート一式（本ツールの一部）
+│   ├── rules/db/                ← DB移行ルール集（現行DB→PostgreSQLの違い。本ツールの一部）
 │   └── screens/                 ← 画面ごとの設計書実体（<SCR-ID>_<画面名>/ 配下）
 ├── legacy/                      ← 現行レガシーシステムのソース一式（配置待ち）
 ├── backend/                     ← 新Spring Bootバックエンド
 ├── frontend/                    ← 新React/Reduxフロントエンド
+├── scripts/db-isms/             ← 現行DB固有の書き方の静的検出（本ツールの一部）
 └── .claude/
     ├── agents/                  ← 移行用サブエージェント定義（本ツールの一部）
     └── skills/                  ← 移行ワークフロー（SKILL、本ツールの一部）
@@ -158,6 +162,10 @@ docs/screens/SCR-001_ログイン/
 
 `SCR-ID` は `docs/screens_inventory.md` で採番・管理する。
 
+現行DBの全テーブルの扱い（移行する/移行しない/未定）と、新スキーマに作成・変更した画面は
+`docs/tables_inventory.md`で管理する。`04_db_design.md`はその画面の差分のみを扱うため、テーブル全体を
+見渡すときは同ファイルを起点にする。「移行しない」はユーザーの明示的な指示でのみ付与する。
+
 ## 8. コーディング規約
 
 - フロントエンド: TypeScript strict mode、Redux Toolkit + RTK Queryを標準採用（§2参照）。クラスコンポーネントは
@@ -167,6 +175,9 @@ docs/screens/SCR-001_ログイン/
 - バックエンド: Spring Bootの標準レイヤードアーキテクチャ（Controller / Service / Repository / Entity・DTO）を
   機能単位パッケージング（`<basePackage>.<screen機能ドメイン>.*`）で踏襲。共通例外は`@RestControllerAdvice`に
   集約し、統一エラー形式`{code, message, details}`に従う。
+- DB: `docs/02_foundation_design.md` §5（DB移行方針）と`docs/rules/db/`のルール集に従う。型対応・空文字・
+  照合順序・タイムゾーン等を画面ごとに判断しない。原則JPAで書き、現行のSQLをそのまま移植しない。
+  `scripts/db-isms/check.sh`の要確認箇所は`migration-reviewer`が1件ずつ判断する。
 - 命名・Lint/Formatterルールの詳細、および§2の既定値からの変更点はPhase 1（`kickoff-migration`/
   `scaffold-foundation`）確定後に追記する。
 - **テスト層の使い分け**: 単体テスト（Vitest/JUnit）とcurlでの結合確認は「ロジックが正しいか」を検証する。

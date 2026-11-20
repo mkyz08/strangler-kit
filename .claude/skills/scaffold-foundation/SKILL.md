@@ -13,7 +13,9 @@ description: Phase 1.5（共通基盤構築）を実行する。認証方式・�
 
 1. `docs/00_migration_plan.md` §11、`docs/01_legacy_architecture_overview.md` を確認する。
    `docs/templates/foundation_design_template.md` には各項目の既定値（Maven、Java 21、Spring Boot
-   3.x、Flyway、Vite、React 18系、Redux Toolkit + RTK Query、Tailwind CSS等）が記載済み。
+   3.x、Flyway、PostgreSQL最新安定版、Vite、React 18系、Redux Toolkit + RTK Query、Tailwind CSS等）が記載済み。
+   「最新安定版」とした項目は、記憶で番号を決めず実行時点の最新版を公式サイト等で確認し、具体的な
+   バージョン番号を添えてユーザーに提示する。
 
 2. **既定値を最初にまとめてユーザーに選択させる（重要）。** 既定値を無断で採用しない。かといって
    1項目ずつ逐一質問するのでもなく、**主要な技術選定を1つの表にまとめて一括提示**し、
@@ -33,6 +35,12 @@ description: Phase 1.5（共通基盤構築）を実行する。認証方式・�
    リリース判定時に人間の指摘で判明・事後修正する事態になった）。「どちらでもよい」を選択肢として
    残さず、必ずどちらか一方に確定させる。
 
+   **DB移行方針（`docs/templates/foundation_design_template.md` §5）も同じ一括確認に含める。** 型対応表
+   （ルール集の「型対応表の既定値」を叩き台にする）、空文字とNULLの扱い、照合順序、タイムゾーン、
+   文字列長の単位、真偽値の表現、採番方式、DB内ロジックの移し先、文字コード変換を、既定値と理由を添えて
+   提示する。これらを画面ごとに判断させると、同じ論点に画面ごとに異なる答えが出て、切替時の一括データ移行で
+   初めて不整合が見つかる。現行DBがPostgreSQLの場合は該当しない項目を「該当なし」として示せばよい。
+
 3. ユーザーの回答をもとに `docs/templates/foundation_design_template.md` に従い
    `docs/02_foundation_design.md` を作成する。既定値をそのまま採用した項目・変更した項目の両方について、
    理由（既定値を踏襲した／ユーザーが選択した、等）を簡潔に添える。
@@ -43,7 +51,9 @@ description: Phase 1.5（共通基盤構築）を実行する。認証方式・�
    以降のすべての画面設計・実装がここでの決定に従うため、他の承認ゲート以上に慎重に確認を求める。
 
 5. 承認後、`backend-coder` を「共通基盤構築タスク」として呼び出し、`docs/02_foundation_design.md` に基づく
-   バックエンドのプロジェクト雛形・認証実装・共通例外ハンドリング・DBマイグレーション基盤を作成させる。
+   バックエンドのプロジェクト雛形・認証実装・共通例外ハンドリング・DBマイグレーション基盤に加えて、
+   §5のDB移行方針の共通実装（照合順序・タイムゾーン設定、空文字の正規化、採番方式、Testcontainersの
+   テスト土台）を作成させる。
 
 6. 同様に `frontend-coder` を「共通基盤構築タスク」として呼び出し、フロントエンドのプロジェクト雛形・
    ルーティング・Redux store初期構成・共通APIクライアント・共通レイアウトに加えて、**Playwright E2E基盤**

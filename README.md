@@ -17,6 +17,10 @@
   修正対象として明示的に除外します。
 - **不明点は推測しない**: レガシーコードから意図が読み取れない場合、AIは仕様を勝手に決めず「未確定事項」として
   記録し、人間に確認を求めます。
+- **DB移行ルール集**: 現行DB（Oracle等）とPostgreSQLの挙動の違い（空文字とNULL、`DATE`の時刻部分、
+  並び順、文字列長の単位等）による移行間違いを、ID付きのルール集（`docs/rules/db/`）、共通基盤での
+  一括決定、静的検出スクリプト（`scripts/db-isms/`）、実PostgreSQLでのテストの組み合わせで防ぎます。
+  データ移行はシステム停止中に一括で行う前提で、変換要件を引き継ぎドキュメントに集約します。
 - **実機ブラウザでの検証を標準採用**: 単体テスト・curlでの結合確認だけでは、CORS設定漏れのようなブラウザの
   同一オリジンポリシーに起因する不具合を検出できません（検証中に実例あり）。Playwright E2Eテストを
   「任意」ではなく標準の検証手段として組み込んでいます。
@@ -27,16 +31,19 @@
 .
 ├── README.md
 ├── docs/
-│   └── templates/          ← 設計書テンプレート一式（本ツールの中核）
-│       ├── CLAUDE.template.md              新しいプロジェクトの CLAUDE.md の雛形
-│       ├── foundation_design_template.md   共通基盤設計書テンプレート
-│       ├── legacy_analysis_template.md     現状分析レポートテンプレート
-│       ├── screen_design_template.md       画面設計書テンプレート
-│       ├── api_design_template.md          API設計書テンプレート
-│       ├── db_design_template.md           DB設計書（差分）テンプレート
-│       ├── test_spec_template.md           テスト仕様書テンプレート
-│       ├── migration_checklist_template.md 移行完了チェックリストテンプレート
-│       └── handover_template.md            引き継ぎドキュメントテンプレート
+│   ├── templates/          ← 設計書テンプレート一式（本ツールの中核）
+│   │   ├── CLAUDE.template.md              新しいプロジェクトの CLAUDE.md の雛形
+│   │   ├── foundation_design_template.md   共通基盤設計書テンプレート
+│   │   ├── legacy_analysis_template.md     現状分析レポートテンプレート
+│   │   ├── screen_design_template.md       画面設計書テンプレート
+│   │   ├── api_design_template.md          API設計書テンプレート
+│   │   ├── db_design_template.md           DB設計書（差分）テンプレート
+│   │   ├── tables_inventory_template.md    テーブル一覧・移行管理表テンプレート
+│   │   ├── test_spec_template.md           テスト仕様書テンプレート
+│   │   ├── migration_checklist_template.md 移行完了チェックリストテンプレート
+│   │   └── handover_template.md            引き継ぎドキュメントテンプレート
+│   └── rules/db/           ← DB移行ルール集（common.md: 共通 / oracle.md: Oracle固有）
+├── scripts/db-isms/        ← 現行DB固有の書き方の静的検出（check.sh と *.patterns）
 └── .claude/
     ├── agents/             ← 移行用サブエージェント（legacy-analyzer, screen-designer, api-designer,
     │                           backend-coder, frontend-coder, test-engineer, migration-reviewer）
@@ -48,7 +55,7 @@
 
 ## 使い方
 
-1. このリポジトリの内容（`.claude/`, `docs/templates/`）を移行対象プロジェクトのルートにコピーする。
+1. このリポジトリの内容（`.claude/`, `docs/templates/`, `docs/rules/`, `scripts/`）を移行対象プロジェクトのルートにコピーする。
 2. `docs/templates/CLAUDE.template.md` をプロジェクトルートに `CLAUDE.md` としてコピーし、
    プロジェクト概要・技術スタックを埋める。
 3. 移行対象のレガシーソース一式を `legacy/` に配置する。
