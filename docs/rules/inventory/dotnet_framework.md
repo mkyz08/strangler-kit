@@ -76,6 +76,12 @@
   `UPDATE`・`DELETE`・`MERGE`をキーワードに検索する。
 - DDLがソースに含まれていないことが多い。その場合はユーザーに提供を依頼する（`docs/tables_inventory.md`の
   網羅性に直結する）。
+- **Entity Framework 6のコードファーストの場合**: テーブル名は`EntityTypeConfiguration`の`ToTable("...")`だけでなく、
+  エンティティクラスの`[Table("...")]`属性、多対多の`Map(m => m.ToTable(...))`でも定義される（SmartStoreNET検証で
+  `[Table]`属性の4テーブルを棚卸しで漏らした）。最も確実な情報源は、**最新のマイグレーションの`.resx`に含まれる
+  モデルのスナップショット（`Target`。gzip＋base64のEDMX）**で、EFが規約・属性・マッピングを適用した確定結果
+  （テーブル・列・型・NULL可否・IDENTITY・外部キー・索引の注釈）を持つ。ただし生SQL（`Sql("ALTER COLUMN ...")`）で
+  後から変えた列はスナップショットに反映されないので、マイグレーションの生SQLも確認する。
 
 ## 7. ユーザーに確認すべきこと（ソースからは分からない）
 
