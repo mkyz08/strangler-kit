@@ -14,8 +14,8 @@ description: Phase 1.5（共通基盤構築）を実行する。認証方式・�
 1. `docs/00_migration_plan.md` §11、`docs/01_legacy_architecture_overview.md` を確認する。`analyze-common`を
    実行済みの場合は、`docs/common/`の各分析で「新システムで必要」とされた共通部品の挙動（基底クラスが自動で
    行っていた権限チェック・ログ・更新日時の設定等）も確認し、共通基盤で再現する方法を決める。
-   `docs/templates/foundation_design_template.md` には各項目の既定値（Maven、Java 21、Spring Boot
-   3.x、Flyway、PostgreSQL最新安定版、Vite、React 18系、Redux Toolkit + RTK Query、Tailwind CSS等）が記載済み。
+   `docs/templates/foundation_design_template.md` には各項目の既定値（Maven、Java最新LTS、Spring Boot最新安定版、
+   Flyway、PostgreSQL最新安定版、Vite、React最新安定版、Redux Toolkit + RTK Query、Tailwind CSS等）が記載済み。
    「最新安定版」とした項目は、記憶で番号を決めず実行時点の最新版を公式サイト等で確認し、具体的な
    バージョン番号を添えてユーザーに提示する。
 

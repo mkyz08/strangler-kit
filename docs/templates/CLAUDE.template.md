@@ -39,9 +39,9 @@
 
 | 項目 | 既定値 |
 |---|---|
-| JDK | Java 21（LTS） |
+| JDK | 実行時点の最新LTS（実行環境の制約があればそれに従う） |
 | ビルドツール | Maven |
-| フレームワーク | Spring Boot 3.x 最新安定版 |
+| フレームワーク | Spring Boot 実行時点の最新安定版（メジャーを固定しない。公開1か月未満の.0は1つ前のマイナーの最新修正版） |
 | DBマイグレーション | Flyway |
 | 認証 | Spring Security + JWT（レスポンスボディでトークン返却、`localStorage`等への永続化はしない） |
 | バリデーション | Bean Validation（`jakarta.validation`） |
@@ -55,7 +55,7 @@
 | 項目 | 既定値 |
 |---|---|
 | ビルドツール | Vite |
-| フレームワーク | React 18系（安定重視）。19系採用も妨げない |
+| フレームワーク | React 実行時点の最新安定版 |
 | 状態管理 | Redux Toolkit + RTK Query |
 | ルーティング | React Router v6（data router） |
 | CSSフレームワーク | Tailwind CSS（代替案: 現行システムが使用しているCSSフレームワークをReact向けの形で踏襲することも可） |
