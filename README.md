@@ -58,7 +58,7 @@
 │   │   ├── migration_checklist_template.md 移行完了チェックリストテンプレート
 │   │   └── handover_template.md            引き継ぎドキュメントテンプレート
 │   └── rules/              ← 移行ルール集
-│       ├── db/             DB移行ルール（common.md: 共通 / oracle.md: Oracle固有）
+│       ├── db/             DB移行ルール（common.md: 共通 / oracle.md: Oracle固有 / sqlserver.md: SQL Server固有）
 │       ├── file_output.md  ファイル入出力（CSV・固定長・Excel・PDF）のルール
 │       ├── inventory/      技術別の棚卸しガイド（dotnet_framework.md）
 │       ├── scale_mode.md   規模モード（標準 / 大規模）の定義

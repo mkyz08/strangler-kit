@@ -29,15 +29,17 @@ AIエージェントはDB製品ごとの違いを知識としては持ってい�
 |---|---|---|
 | `common.md` | 現行DB製品によらず共通のルール（`DB-xx`） | 常に適用 |
 | `oracle.md` | Oracle固有のルール（`ORA-xx`） | 現行DBがOracleの場合 |
+| `sqlserver.md` | SQL Server固有のルール（`MSS-xx`。叩き台、実案件で未確認） | 現行DBがSQL Serverの場合 |
 | `../../../scripts/rule-check/common.patterns` | 共通の静的検出パターン | 常に適用 |
 | `../../../scripts/rule-check/oracle.patterns` | Oracle固有の静的検出パターン | 現行DBがOracleの場合 |
+| `../../../scripts/rule-check/sqlserver.patterns` | SQL Server固有の静的検出パターン | 現行DBがSQL Serverの場合 |
 
 現行DBがPostgreSQLの場合は`common.md`のうち該当するもの（主にDB内ロジックの扱い、バージョン差）のみ
 適用する。
 
 ## ルール集が無いDB製品の場合
 
-現行DBがMySQL・SQL Server・SQLite等で、対応するルール集（`<db>.md`・`<db>.patterns`）がまだ無い場合、
+現行DBがMySQL・SQLite等で、対応するルール集（`<db>.md`・`<db>.patterns`）がまだ無い場合、
 `kickoff-migration`はその旨をユーザーに報告し、次のいずれかを確認する。
 
 - 共通ルール（`common.md`）のみで進める。

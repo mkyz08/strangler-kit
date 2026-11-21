@@ -110,7 +110,8 @@ item "サービス参照（Service References）" "$( [ -n "$refs" ] && echo "$r
 net="$(grep_files '\b(HttpClient|WebClient|HttpWebRequest|FtpWebRequest|SmtpClient|SftpClient)\b' -iname '*.cs')"
 item "HTTP/FTP/メール送信をしているファイル" "$( [ -n "$net" ] && echo "$net" | wc -l || echo 0)"
 echo "$net" | grep -v '^$' | save "if_network_clients.txt"
-unc="$(grep_files '\\\\[A-Za-z0-9._-]+\\' -iname '*.cs' -o -iname '*.config')"
+# 文字列リテラル・属性値の先頭がUNCパス: @"\\server\ / "\\\\server\\ / ="\\server\
+unc="$(grep_files '(@"|=")\\\\[A-Za-z0-9][A-Za-z0-9._-]*\\|"\\\\\\\\[A-Za-z0-9][A-Za-z0-9._-]*\\\\' -iname '*.cs' -o -iname '*.config')"
 item "UNCパス（共有フォルダ）を含むファイル" "$( [ -n "$unc" ] && echo "$unc" | wc -l || echo 0)"
 echo "$unc" | grep -v '^$' | save "if_unc_paths.txt"
 
