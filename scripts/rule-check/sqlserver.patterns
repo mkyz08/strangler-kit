@@ -12,5 +12,5 @@ MSS-42	i	\b(CROSS|OUTER)[[:space:]]+APPLY\b|\bPIVOT[[:space:]]*\(|\bUNPIVOT\b	AP
 MSS-43	i	\bNOLOCK\b|\bREADUNCOMMITTED\b	NOLOCKヒント（未コミット読み取り）
 MSS-45	c	\b(CONTAINS|FREETEXT|CONTAINSTABLE|FREETEXTTABLE)[[:space:]]*\(	全文検索（結果が一致しない）
 MSS-46	c	\[dbo\]|\bdbo\.	dboスキーマ・角括弧の識別子
-MSS-47	c	#[A-Za-z_][A-Za-z0-9_]*[[:space:]]*\(|\bEXEC(UTE)?[[:space:]]+[A-Za-z_]	一時テーブル・プロシージャ呼び出し
+MSS-47	c	\b(FROM|INTO|JOIN|TABLE|UPDATE)[[:space:]]+#[A-Za-z_][A-Za-z0-9_]*|\bEXEC(UTE)?[[:space:]]+[A-Za-z_]	一時テーブル・プロシージャ呼び出し
 MSS-90	c	\b(NVARCHAR|NCHAR|NTEXT|DATETIME2|SMALLDATETIME|DATETIMEOFFSET|UNIQUEIDENTIFIER|TINYINT|SMALLMONEY|VARBINARY|ROWVERSION)\b|\bMONEY\b|\bIMAGE[[:space:]]*[,)]	SQL Server固有の型名（DDL・columnDefinitionへの残存）

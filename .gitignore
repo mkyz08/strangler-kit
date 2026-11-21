@@ -27,6 +27,8 @@
 /backend/
 /frontend/
 /docker-compose.yml
+/.env.example
+/.env
 
 # ローカル設定
 /.claude/settings.local.json
