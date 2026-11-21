@@ -69,7 +69,10 @@ section "2. 画面の候補"
 aspx="$(src_files -iname '*.aspx')"
 item "WebForms .aspx" "$( [ -n "$aspx" ] && echo "$aspx" | wc -l || echo 0)"
 echo "$aspx" | grep -v '^$' | save "screens_aspx.txt"
-ctrl="$(grep_files 'class[[:space:]]+[A-Za-z_][A-Za-z0-9_]*[[:space:]]*:[[:space:]]*[A-Za-z_.]*Controller\b' -iname '*.cs')"
+# クラス名が Controller で終わり基底クラスを持つもの（基底が AdminControllerBase 等でも拾う）。抽象クラスは除く
+ctrl="$(src_files -iname '*.cs' | while IFS= read -r f; do
+  grep -E 'class[[:space:]]+[A-Za-z_][A-Za-z0-9_]*Controller[[:space:]]*(<[^>]*>)?[[:space:]]*:' "$f" 2>/dev/null | grep -vq 'abstract' && echo "$f"
+done)"
 item "MVC / Web API Controller" "$( [ -n "$ctrl" ] && echo "$ctrl" | wc -l || echo 0)ファイル"
 actions=0
 if [ -n "$ctrl" ]; then
@@ -86,8 +89,8 @@ done | tee >(save "batch_exe_projects.txt") | wc -l | xargs -I{} printf -- "- Ex
 svc="$(grep_files ':[[:space:]]*(System\.ServiceProcess\.)?ServiceBase\b' -iname '*.cs')"
 item "Windowsサービス（ServiceBase）" "$( [ -n "$svc" ] && echo "$svc" | wc -l || echo 0)"
 echo "$svc" | grep -v '^$' | save "batch_windows_services.txt"
-sched="$(grep_files '\bIJob\b|Hangfire|RecurringJob|System\.Timers\.Timer|System\.Threading\.Timer' -iname '*.cs')"
-item "ジョブ・タイマー（Quartz.NET/Hangfire/Timer）" "$( [ -n "$sched" ] && echo "$sched" | wc -l || echo 0)ファイル"
+sched="$(grep_files 'class[[:space:]]+[A-Za-z0-9_]+[[:space:]]*:[[:space:]]*(I?Async)?(ITask|Task|IScheduledTask|ScheduledTask|TaskBase|IJob)\b|\bIJob\b|Hangfire|RecurringJob|System\.Timers\.Timer|System\.Threading\.Timer|new[[:space:]]+Timer[[:space:]]*\(' -iname '*.cs')"
+item "ジョブ・定期タスク（Quartz.NET/Hangfire/独自のITask等/Timer）" "$( [ -n "$sched" ] && echo "$sched" | wc -l || echo 0)ファイル"
 echo "$sched" | grep -v '^$' | save "batch_jobs_timers.txt"
 
 section "4. 帳票の候補"
@@ -95,7 +98,7 @@ item "帳票定義（.rpt / .rdlc）" "$(src_files -iname '*.rpt' -o -iname '*.r
 item "Excelテンプレート（.xlsx / .xls / .xlsm）" "$(src_files -iname '*.xlsx' -o -iname '*.xls' -o -iname '*.xlsm' | tee >(save "report_excel_templates.txt") | wc -l)"
 libs="$(src_files -iname 'packages.config' -o -iname '*.csproj' | xargs grep -ohiE 'iTextSharp|itext7|PdfSharp|MigraDoc|CrystalDecisions|Microsoft\.ReportViewer|ActiveReports|NPOI|ClosedXML|EPPlus|Microsoft\.Office\.Interop\.Excel|CsvHelper' 2>/dev/null | sort -fu | paste -sd, -)"
 item "帳票系ライブラリ" "${libs:-なし}"
-dl="$(grep_files 'Content-Disposition|text/csv|application/pdf|application/vnd\.(ms-excel|openxmlformats)|\bFileResult\b|TransmitFile|BinaryWrite' -iname '*.cs')"
+dl="$(grep_files 'Content-Disposition|text/csv|application/pdf|application/vnd\.(ms-excel|openxmlformats)|\bFileResult\b|FileStreamResult|FileContentResult|return[[:space:]]+File[[:space:]]*\(|MimeTypes\.|TransmitFile|BinaryWrite' -iname '*.cs')"
 item "ダウンロード出力をしているファイル" "$( [ -n "$dl" ] && echo "$dl" | wc -l || echo 0)"
 echo "$dl" | grep -v '^$' | save "report_download_points.txt"
 
@@ -114,7 +117,10 @@ echo "$unc" | grep -v '^$' | save "if_unc_paths.txt"
 section "6. DBアクセス"
 prov="$(src_files -iname '*.config' | xargs grep -ohiE 'providerName="[^"]+"' 2>/dev/null | sort -fu | paste -sd, -)"
 item "接続文字列のプロバイダ" "${prov:-不明}"
-item "接続文字列の数" "$(src_files -iname '*.config' | xargs grep -ohiE '<add[^>]+connectionString=' 2>/dev/null | wc -l)"
+item "接続文字列の数（.config）" "$(src_files -iname '*.config' | xargs grep -ohiE '<add[^>]+connectionString=' 2>/dev/null | wc -l)"
+other="$(grep_files '(Data Source|Initial Catalog|User ID|Uid)[[:space:]]*=' -iname '*.txt' -o -iname '*.json' -o -iname '*.ini' -o -iname '*.xml')"
+item "接続文字列らしき記述がある.config以外のファイル（独自の設定ファイル）" "$( [ -n "$other" ] && echo "$other" | wc -l || echo 0)"
+echo "$other" | grep -v '^$' | save "db_other_connection_files.txt"
 item "ストアドプロシージャ呼び出し（CommandType.StoredProcedure）" "$(src_files -iname '*.cs' | xargs grep -oh 'CommandType\.StoredProcedure' 2>/dev/null | wc -l)箇所"
 item "型付きDataSet（.xsd）" "$(src_files -iname '*.xsd' | wc -l)"
 item "Entity Framework（.edmx / DbContext）" "$(src_files -iname '*.edmx' | wc -l) / $(grep_files ':[[:space:]]*DbContext\b' -iname '*.cs' | wc -l)"

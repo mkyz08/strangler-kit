@@ -16,7 +16,8 @@
   `scaffold-foundation`でユーザーが決定する。「する」場合は`docs/rules/parallel_sessions.md`に従い、
   移行作業は作業用worktreeで行い、mainへの取り込みは`integrate-unit`で1セッションずつ行う）。
 - 実装・設計・検証の大部分をAIエージェントに担わせる前提でプロジェクトを構成しています。
-- 全体計画は `docs/00_migration_plan.md`（`kickoff-migration`実行前にプロジェクト固有の内容で作成すること）
+- 全体計画は `docs/00_migration_plan.md`（`kickoff-migration`実行前に`docs/templates/migration_plan_template.md`から
+  プロジェクト固有の内容で作成すること）
   を必ず参照してください。本ファイルとの内容の重複がある場合、詳細・背景は計画書側が正、
   「今この瞬間どう動くべきか」の実務指示は本ファイルが正とします。
 

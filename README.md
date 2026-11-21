@@ -36,6 +36,7 @@
 ├── docs/
 │   ├── templates/          ← 設計書テンプレート一式（本ツールの中核）
 │   │   ├── CLAUDE.template.md              新しいプロジェクトの CLAUDE.md の雛形
+│   │   ├── migration_plan_template.md      全体移行計画書（docs/00_migration_plan.md）テンプレート
 │   │   ├── foundation_design_template.md   共通基盤設計書テンプレート
 │   │   ├── legacy_analysis_template.md     現状分析レポートテンプレート（画面）
 │   │   ├── legacy_analysis_batch_template.md  現状分析レポートテンプレート（バッチ）
@@ -80,7 +81,8 @@
 ## 使い方
 
 1. このリポジトリの内容（`.claude/`, `docs/templates/`, `docs/rules/`, `scripts/`）を移行対象プロジェクトのルートにコピーする。
-2. `docs/templates/CLAUDE.template.md` をプロジェクトルートに `CLAUDE.md` としてコピーし、
+2. `docs/templates/CLAUDE.template.md` をプロジェクトルートに `CLAUDE.md` として、
+   `docs/templates/migration_plan_template.md` を `docs/00_migration_plan.md` としてコピーし、
    プロジェクト概要・技術スタックを埋める。
 3. 移行対象のレガシーソース一式を `legacy/` に配置する。
 4. Claude Codeで `/kickoff-migration` を実行し、画面棚卸し・現行アーキテクチャ概要を作成する（Phase 1）。
