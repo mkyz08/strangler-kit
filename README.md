@@ -44,6 +44,10 @@
 │   │   ├── report_design_template.md       帳票設計書テンプレート
 │   │   ├── interface_design_template.md    外部連携設計書テンプレート
 │   │   ├── units_inventory_template.md     移行単位一覧・進捗管理表テンプレート
+│   │   ├── legacy_common_analysis_template.md 現行の共通部品の分析テンプレート
+│   │   ├── pattern_guide_template.md       パターンガイドテンプレート
+│   │   ├── components_catalog_template.md  共通部品カタログ（新システム）テンプレート
+│   │   ├── schema_baseline_template.md     スキーマ一括変換テンプレート
 │   │   ├── screen_design_template.md       画面設計書テンプレート
 │   │   ├── api_design_template.md          API設計書テンプレート
 │   │   ├── db_design_template.md           DB設計書（差分）テンプレート
@@ -57,7 +61,8 @@
 │       ├── file_output.md  ファイル入出力（CSV・固定長・Excel・PDF）のルール
 │       ├── inventory/      技術別の棚卸しガイド（dotnet_framework.md）
 │       ├── scale_mode.md   規模モード（標準 / 大規模）の定義
-│       └── parallel_sessions.md 複数セッションでの並行作業の運用ルール
+│       ├── parallel_sessions.md 複数セッションでの並行作業の運用ルール
+│       └── approval_gates.md 承認ゲートのまとめ方（リスクに応じた個別／まとめての承認）
 ├── scripts/
 │   ├── rule-check/         ← 移行ルール違反の静的検出（check.sh と *.patterns）
 │   └── inventory/          ← 技術別の棚卸しスクリプト（dotnet.sh）
@@ -65,7 +70,7 @@
     ├── agents/             ← 移行用サブエージェント（legacy-analyzer, screen-designer, batch-designer,
     │                           report-designer, api-designer, backend-coder, frontend-coder,
     │                           test-engineer, migration-reviewer）
-    └── skills/             ← 移行ワークフロー（kickoff-migration, scaffold-foundation, migrate-screen,
+    └── skills/             ← 移行ワークフロー（kickoff-migration, analyze-common, scaffold-foundation, migrate-screen,
                                 migrate-batch, migrate-report, integrate-unit, verify-migration,
                                 handover-migration）
 ```
@@ -79,6 +84,7 @@
    プロジェクト概要・技術スタックを埋める。
 3. 移行対象のレガシーソース一式を `legacy/` に配置する。
 4. Claude Codeで `/kickoff-migration` を実行し、画面棚卸し・現行アーキテクチャ概要を作成する（Phase 1）。
+   大規模モードの場合は、続けて `/analyze-common` で現行の共通部品を分析する（Phase 1.2）。
 5. `/scaffold-foundation` を実行し、認証方式・状態管理方針等の共通基盤を確定・実装する（Phase 1.5）。
 6. 移行単位ごとに `/migrate-screen <SCR-ID>`・`/migrate-batch <BAT-ID>`・`/migrate-report <RPT-ID>` を実行し、
    標準10ステップサイクルで移行する（Phase 2）。
@@ -96,7 +102,9 @@
 レガシーWebシステム（画面に加えて、バッチ・帳票（PDF・Excel・CSV）・外部連携を含む）。規模に応じて
 「標準モード」（目安: 〜5万行・画面〜30程度）と「大規模モード」を切り替えます（`docs/rules/scale_mode.md`）。
 大規模モードでは、技術別の棚卸しスクリプト（`scripts/inventory/`。現在はC#/ASP.NET（.NET Framework）に対応）で
-移行単位を機械的に洗い出し、サブシステム単位で分担して棚卸しします。特定の言語・フレームワークには
+移行単位を機械的に洗い出し、サブシステム単位で分担して棚卸しします。さらに、現行の共通部品の先行分析、
+スキーマの一括変換、パターンごとの参照実装とパターンガイド、共通部品カタログ、リスクに応じた承認の
+まとめ方で、数百の移行単位を一貫した作りで進めます。特定の言語・フレームワークには
 依存しません。サーバーサイドレンダリング型のWebシステムであれば、Controller/View/Service（または
 Model）といった層構造を`legacy-analyzer`が読み解いて移行します。これまでJSP/Servlet、
 Spring MVC + Thymeleaf構成（Java）での動作を確認しており、PHP等の他言語での検証も進めています。

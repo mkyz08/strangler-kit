@@ -45,6 +45,8 @@ description: 全移行単位（画面・バッチ・帳票・外部連携。全W
    - `docs/01_legacy_architecture_overview.md`
    - `docs/02_foundation_design.md`
    - `docs/units_inventory.md`、`docs/tables_inventory.md`、`docs/findings_register.md`
+   - 存在すれば`docs/schema_baseline.md`（変換要件を§6.3に集約）、`docs/components_catalog.md`・`docs/patterns/`・
+     `docs/common/`（§8の参照先として案内）
    - `docs/screens/<SCR-ID>_<画面名>/04_db_design.md`（存在する画面分。データ移行時の変換要件を集約するため）
    - `docs/screens/<SCR-ID>_<画面名>/06_checklist.md`（全画面分。特に「未解消の指摘事項」表。
      個別画面の`06_checklist.md`が欠けている場合はその画面をスキップし最終報告に記載する）
@@ -77,7 +79,7 @@ description: 全移行単位（画面・バッチ・帳票・外部連携。全W
      `scaffold-foundation`での決定に基づき、対応しないと確定済みのもの。例:「認証機能は新規追加しない」
      「IDORチェックは現行踏襲で追加しない」）
    複数画面にまたがる同一論点で既に「対応済み」となったものは集約対象外とする。
-   さらに、全画面の`04_db_design.md`「データ移行時の変換要件」と`docs/02_foundation_design.md` §5の決定事項
+   さらに、全画面の`04_db_design.md`「データ移行時の変換要件」、`docs/schema_baseline.md` §5（存在すれば）と`docs/02_foundation_design.md` §5の決定事項
    （空文字の正規化、真偽値・文字コードの変換、シーケンス値の調整等）を集約し、§6.3「データ移行時の
    変換要件」として一覧化する。切替時の一括データ移行はこの表を入力として行うため、要約せず全行を
    転記する（出典の`04_db_design.md`へのリンクを添える）。加えて`docs/tables_inventory.md`から、

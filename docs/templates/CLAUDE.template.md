@@ -85,10 +85,15 @@ CORS設定漏れのようなブラウザでしか顕在化しない不具合を�
 │   ├── units_inventory.md       ← 移行単位一覧・進捗管理表（画面・バッチ・帳票・外部連携）
 │   ├── tables_inventory.md      ← テーブル一覧・移行管理表（現行DBの全テーブルの扱い）
 │   ├── findings_register.md     ← 課題・改善候補台帳（バグ・脆弱性・改善候補。移行後の改造のための情報）
+│   ├── components_catalog.md    ← 新システムの共通部品カタログ（設計前に確認する）
+│   ├── schema_baseline.md       ← スキーマ一括変換の記録（大規模モード）
+│   ├── common/                  ← 現行の共通部品の分析（<CMN-ID>_<名前>/。analyze-commonが作成）
+│   ├── patterns/                ← パターンガイド（<パターン名>.md。参照実装の完了後に作成）
 │   ├── templates/               ← 設計書テンプレート一式（本ツールの一部）
 │   ├── rules/                   ← 移行ルール集（本ツールの一部）。db/: 現行DB→PostgreSQLの違い、
 │   │                               file_output.md: ファイル入出力、inventory/: 技術別の棚卸しガイド、
-│   │                               scale_mode.md: 規模モード、parallel_sessions.md: 並行作業
+│   │                               scale_mode.md: 規模モード、parallel_sessions.md: 並行作業、
+│   │                               approval_gates.md: 承認ゲートのまとめ方
 │   ├── screens/                 ← 画面ごとの設計書実体（<SCR-ID>_<画面名>/ 配下）
 │   ├── batches/                 ← バッチごとの設計書実体（<BAT-ID>_<バッチ名>/ 配下）
 │   ├── reports/                 ← 帳票ごとの設計書実体（<RPT-ID>_<帳票名>/ 配下）
@@ -154,6 +159,8 @@ CORS設定漏れのようなブラウザでしか顕在化しない不具合を�
 エージェントは移行単位の種類に応じたフォルダ（`docs/screens/`・`docs/batches/`・`docs/reports/`・
 `docs/interfaces/`の`<ID>_<名前>/`）に成果物を作成・更新することを前提に動く。
 
+大規模モードの流れ（パターンと参照実装、スキーマ一括変換、承認のまとめ方）は`docs/rules/scale_mode.md`を参照。
+
 `kickoff-migration`・`scaffold-foundation`・`handover-migration`は、個別画面ではなくプロジェクト全体を
 横断する1回限りのタスクのため、専用のサブエージェントを介さずオーケストレーター（メインエージェント）が
 直接調査・作成する。
@@ -163,6 +170,7 @@ CORS設定漏れのようなブラウザでしか顕在化しない不具合を�
 | SKILL | 用途 | 実行タイミング |
 |---|---|---|
 | `kickoff-migration` | 規模を計測して規模モードを決め、レガシー全体を棚卸して移行単位一覧・テーブル一覧・優先順位・現行アーキテクチャ概要を作成 | Phase 1の開始時（`legacy/` にソース配置後）に1回 |
+| `analyze-common` | 現行の共通部品（社内フレームワーク・基底クラス・共通ライブラリ）を1回だけ分析し`docs/common/`に記録 | Phase 1.2（`kickoff-migration`の後、`scaffold-foundation`の前）。大規模モードでは必須 |
 | `scaffold-foundation` | 認証方式・状態管理方針等を共通基盤設計書として確定し、backend/frontendの雛形を作成 | Phase 1.5（`kickoff-migration`完了後、Wave1着手前）に1回 |
 | `migrate-screen` | 1画面分の移行を10ステップサイクルで一気通貫に実行 | 画面ごとにPhase 2で実行（`scaffold-foundation`完了後） |
 | `migrate-batch` | バッチ1本（と、それが使う外部連携）の移行を同じサイクルで実行 | バッチごとにPhase 2で実行 |

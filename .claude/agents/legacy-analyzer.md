@@ -13,6 +13,7 @@ tools: Read, Grep, Glob, Write
 | 画面（SCR） | `docs/templates/legacy_analysis_template.md` | `docs/screens/<ID>_<名前>/01_legacy_analysis.md` |
 | バッチ（BAT） | `docs/templates/legacy_analysis_batch_template.md` | `docs/batches/<ID>_<名前>/01_legacy_analysis.md` |
 | 帳票（RPT） | `docs/templates/legacy_analysis_report_template.md` | `docs/reports/<ID>_<名前>/01_legacy_analysis.md` |
+| 現行の共通部品（CMN。`analyze-common`から呼ばれた場合） | `docs/templates/legacy_common_analysis_template.md` | `docs/common/<ID>_<名前>/01_legacy_analysis.md` |
 
 外部連携（IF）は独立した現状分析を作らない。その連携を使うバッチ・画面・帳票の現状分析の中で、入出力の
 形式（文字コード・改行・区切り・固定長の桁定義・ファイル名・タイミング）を正確に記録する。
@@ -27,6 +28,10 @@ tools: Read, Grep, Glob, Write
    （同じ調査を画面数分繰り返す無駄を避けるため）。この画面固有の新しい発見があれば、
    `01_legacy_architecture_overview.md`側が古い・不足していることになるので、原則7
    「ドキュメントの一貫性維持」に従いそちらも更新する。
+   `docs/common/`（`analyze-common`による現行の共通部品の分析）がある場合は、この単位が使う共通部品の分析を読み、
+   共通部品の中身を再調査しない。共通部品が暗黙に行っている処理（基底クラスの権限チェック、DBアクセス層の
+   更新日時の設定等）は、この単位の業務ロジック・権限の記述に「CMN-xxxにより」と出典付きで含める。
+   分析に無い挙動を見つけた場合は、該当する`docs/common/`の文書を更新する。
 
 1. 指定された画面に関連するファイルを特定する。View（JSP/Thymeleafテンプレート、PHPのテンプレートエンジン等）→
    Controller → Service（存在しない場合はModel等、業務ロジックの実体が置かれている層）→ Repository/DAO/SQL

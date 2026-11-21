@@ -114,6 +114,9 @@
 - 実装修正後の再検証: SKILL `verify-migration`
 - 共通基盤方針の変更: `docs/02_foundation_design.md`を更新し影響範囲を洗い出す
 - 既知のバグ・改善候補: `docs/findings_register.md`
+- 新しい画面・バッチ・帳票を作る場合の手本: パターンガイド`docs/patterns/`と、新システムの共通部品カタログ
+  `docs/components_catalog.md`（大規模モードの場合）
+- 現行システムの共通部品の挙動（移行の根拠）: `docs/common/`（`analyze-common`を実行した場合）
 
 ## 9. 変更履歴
 

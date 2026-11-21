@@ -11,7 +11,9 @@ description: Phase 1.5（共通基盤構築）を実行する。認証方式・�
 
 ## 実行手順
 
-1. `docs/00_migration_plan.md` §11、`docs/01_legacy_architecture_overview.md` を確認する。
+1. `docs/00_migration_plan.md` §11、`docs/01_legacy_architecture_overview.md` を確認する。`analyze-common`を
+   実行済みの場合は、`docs/common/`の各分析で「新システムで必要」とされた共通部品の挙動（基底クラスが自動で
+   行っていた権限チェック・ログ・更新日時の設定等）も確認し、共通基盤で再現する方法を決める。
    `docs/templates/foundation_design_template.md` には各項目の既定値（Maven、Java 21、Spring Boot
    3.x、Flyway、PostgreSQL最新安定版、Vite、React 18系、Redux Toolkit + RTK Query、Tailwind CSS等）が記載済み。
    「最新安定版」とした項目は、記憶で番号を決めず実行時点の最新版を公式サイト等で確認し、具体的な
@@ -53,6 +55,9 @@ description: Phase 1.5（共通基盤構築）を実行する。認証方式・�
    セッションの分担の単位とポート番号の割り当てを決める。決定を`CLAUDE.md` §1に「並行作業: する / しない」
    として記録する。
 
+   **スキーマの一括変換をするか**（既定値: 大規模モードでは行う。標準モードでは行わない）も同じ一括確認に
+   含める。行う場合は`docs/templates/schema_baseline_template.md`の方針（対象テーブル、変換方法）を確認する。
+
 3. ユーザーの回答をもとに `docs/templates/foundation_design_template.md` に従い
    `docs/02_foundation_design.md` を作成する。既定値をそのまま採用した項目・変更した項目の両方について、
    理由（既定値を踏襲した／ユーザーが選択した、等）を簡潔に添える。
@@ -75,6 +80,18 @@ description: Phase 1.5（共通基盤構築）を実行する。認証方式・�
    `docs/findings_register.md merge=union`（`docs/rules/parallel_sessions.md` §3）、機能ごとに分けられる例外ハンドラ・認可設定の
    構成も作成させる（フロントエンド側のルート・メニューの自動収集は`frontend-coder`に作成させる）。
 
+5.5 **スキーマの一括変換**（行う場合）: `backend-coder`を呼び出し、`docs/02_foundation_design.md` §5の型対応表を
+   移行対象の全テーブルに適用したFlywayのベースラインを作成させ、`docs/templates/schema_baseline_template.md`に
+   従い`docs/schema_baseline.md`（例外・要確認の列・変換要件）を作成させる。`docs/tables_inventory.md`の
+   「新テーブル」と「作成した単位」（「ベースライン」）を記入する。機械的に決められない列は安全側の型で作り
+   「要確認」として残す（各移行単位が確定する）。起動確認テスト（`ddl-auto: validate`）は、エンティティが
+   まだ無いテーブルについては対象外になる点に注意する。
+
+5.6 **共通部品カタログの初版**: `docs/templates/components_catalog_template.md`に従い、`docs/components_catalog.md`を
+   作成し、共通基盤で作った部品（共通APIクライアント、レイアウト、認可ガード、例外ハンドリング、ファイル入出力の
+   ユーティリティ等）を登録する。並行作業をする場合は`.gitattributes`に`docs/components_catalog.md merge=union`を
+   加える。
+
 6. 同様に `frontend-coder` を「共通基盤構築タスク」として呼び出し、フロントエンドのプロジェクト雛形・
    ルーティング（機能ごとのルート定義・メニュー定義を自動的に集める構成。§3）・Redux store初期構成・
    共通APIクライアント・共通レイアウトに加えて、**Playwright E2E基盤**
@@ -88,7 +105,8 @@ description: Phase 1.5（共通基盤構築）を実行する。認証方式・�
    `backend-coder`/`frontend-coder`に差し戻して修正し、再度この手順で確認する。
 
 8. 完了後、作成された雛形の概要（実機ブラウザ確認の結果を含む）をユーザーに報告し、Wave1の
-   `migrate-screen` に進んでよいか確認する。
+   `migrate-screen` に進んでよいか確認する。大規模モードでは、まずパターンごとの参照実装（`docs/units_inventory.md`の
+   「参照実装」欄が◎の単位）から始める。
 
 ## 注意事項
 
