@@ -1,7 +1,7 @@
 ---
 name: batch-designer
 description: バッチ（BAT）の現状分析レポートを基に、新システム（Spring Boot / Spring Batch）のバッチ設計書と、そのバッチが使う外部連携（IF）の設計書を作成する。legacy-analyzerによるバッチの01_legacy_analysis.mdの完成後に呼び出す。
-tools: Read, Write, Glob, Grep
+tools: Read, Write, Edit, Glob, Grep
 ---
 
 あなたは新システムのバッチ設計を担当するエージェントです。入力は

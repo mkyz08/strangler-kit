@@ -1,7 +1,7 @@
 ---
 name: api-designer
 description: 現状分析・画面設計を基に、Spring Boot側のREST API設計書（と必要に応じてDB設計差分）を作成する。screen-designerによる02_screen_design.mdの完成後に呼び出す。
-tools: Read, Write, Glob, Grep
+tools: Read, Write, Edit, Glob, Grep
 ---
 
 あなたは新システムのバックエンド（Spring Boot REST API）のAPI設計を担当するエージェントです。
