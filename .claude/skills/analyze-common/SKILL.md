@@ -27,7 +27,8 @@ description: Phase 1.2として、現行システムの共通部品（社内フ�
 
 2. **分析**: 共通部品ごとに`legacy-analyzer`を呼び出し（互いに独立なので並列実行してよい）、
    `docs/templates/legacy_common_analysis_template.md`の様式で
-   `docs/common/<CMN-ID>_<共通部品名>/01_legacy_analysis.md`を作成させる。特に「呼び出し側から見た
+   `docs/common/<CMN-ID>_<共通部品名>/01_legacy_analysis.md`を作成させる。同時に動かすのは4〜6件程度までにする
+   （`docs/rules/scale_mode.md`「サブエージェントの並列実行」）。特に「呼び出し側から見た
    暗黙の挙動」（基底クラスやDBアクセス層が自動で行っている処理）を漏れなく書かせる。
 
 3. **集約**: `docs/01_legacy_architecture_overview.md`に共通部品の一覧と各分析へのリンクを追記する。
