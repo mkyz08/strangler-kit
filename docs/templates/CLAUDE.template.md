@@ -17,7 +17,8 @@
   移行作業は作業用worktreeで行い、mainへの取り込みは`integrate-unit`で1セッションずつ行う）。
 - **現行ソースのグラフ: <あり（`<graph.jsonの絶対パス>`。`source_file`は`<作成したディレクトリ>`からの相対パス） / なし>**
   （graphifyで現行ソースのクラス・呼び出し関係をグラフにしたか。「あり」の場合、現行ソースを探すときは
-  `docs/rules/source_graph.md`に従い、まずグラフに問い合わせる。根拠は必ずソースの該当行から取る）。
+  `docs/rules/source_graph.md`に従い、まずグラフに問い合わせる。根拠は必ずソースの該当行から取る。「なし」の場合は
+  従来どおり`Grep`・`Glob`・`Read`で調べる。グラフの利用は試行中）。
 - 実装・設計・検証の大部分をAIエージェントに担わせる前提でプロジェクトを構成しています。
 - 全体計画は `docs/00_migration_plan.md`（`kickoff-migration`実行前に`docs/templates/migration_plan_template.md`から
   プロジェクト固有の内容で作成すること）
