@@ -96,7 +96,8 @@ mainに取り込まれるまで待つか、ユーザーに確認する（同じ�
 | Flywayのバージョン番号 | 日時形式（`V<yyyyMMddHHmmss>__<移行単位ID>_<内容>.sql`）。開発・テスト用DBでは`spring.flyway.out-of-order: true`にする（後から取り込まれた古い日時のマイグレーションを適用できるように）。本番は切替時に全件を一括適用するため順序の問題は起きない |
 | フロントエンドのルーティング・メニュー | 機能（`src/features/<機能>/`）ごとに`routes.tsx`・メニュー定義を置き、共通側は`import.meta.glob`等で自動的に集める。中央の`router.tsx`・`menuConfig.ts`を画面ごとに編集しない |
 | バックエンドの共有クラス | 例外ハンドラ・セキュリティ設定（認可ルール）は機能ごとに分けられる構成にする（機能ごとの`@RestControllerAdvice`、`SecurityFilterChain`の追加登録等）。共通側のクラスを画面ごとに編集しない |
-| ポート番号・コンテナ名 | worktreeごとの`.env`（Git管理外）で、`BACKEND_PORT`・`FRONTEND_PORT`・`DB_PORT`・`COMPOSE_PROJECT_NAME`を別の値にする（例: セッション番号Nに対して`8080+N`、`5173+N`、`5432+N`）。PlaywrightのbaseURLも同じ変数を読む。テストのTestcontainersは空いているポートを自動で使うため設定不要 |
+| ポート番号・コンテナ名 | worktreeごとの`.env`（Git管理外）で、`BACKEND_PORT`・`FRONTEND_PORT`・`DB_PORT`・`COMPOSE_PROJECT_NAME`を別の値にする（例: セッション番号Nに対して`8080+N`、`5173+N`、`5432+N`）。PlaywrightのbaseURLも同じ変数を読む。テストのTestcontainersは空いているポートを自動で使うため設定不要。**バックエンドは`.env`を自分で読む構成にする**（`application.yml`の`spring.config.import`に`optional:file:.env[.properties]`を加え、プロジェクトのルートで起動する）。Spring Bootは`.env`を自動では読まないため、環境変数をexportし忘れると既定値のポート・**mainの作業ツリーの開発用DB**で起動し、未取り込みのマイグレーションをmainのDBに適用してしまう（SmartStoreNET検証で発生）。プロセスを止めるときは自分が起動したものだけを止める（`pkill -f <相対パス>`は全worktreeのプロセスに一致する） |
+| mainで管理する連番のID（検証記録のQA・不備等、台帳以外の連番） | 各セッションが「最大＋1」で採番すると、同じ番号を2つのセッションが使う（SmartStoreNET検証で、2つのセッションが同じQA番号で設計レビューの仮承認を記録した）。**番号は、mainの作業ツリーで追記してコミットする同じコマンドの中で、その時点のmainの最大＋1として決める**。番号を先に決めて設計書に書かない（設計書には追記・コミットした後の番号を書く）。移行単位に紐づくものは、課題台帳と同じく移行単位ごとのID（例: `Q-<移行単位ID>-<2桁>`）にしてもよい |
 
 ## 4. 取り込み（mainへの反映）
 

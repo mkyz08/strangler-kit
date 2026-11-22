@@ -76,7 +76,8 @@ description: Phase 1.5（共通基盤構築）を実行する。認証方式・�
    共通部品（日本語フォントの組み込みを含む）も作成させる。動作確認として、空のサンプルジョブを1つ
    `java -jar`で起動し、終了コードが返ることを確認する。並行作業をする場合は、ポート番号・コンテナ名を
    `.env`の変数から読む設定（`application.yml`・`docker-compose.yml`・`vite.config.ts`・
-   `playwright.config.ts`）、`.env`のGit管理外設定と`.env.example`、`.gitattributes`の
+   `playwright.config.ts`。バックエンドの`application.yml`は`spring.config.import`に`optional:file:.env[.properties]`を加え、
+   環境変数をexportしなくても`.env`の値で起動するようにする。`docs/rules/parallel_sessions.md` §3）、`.env`のGit管理外設定と`.env.example`、`.gitattributes`の
    `docs/findings_register.md merge=union`（`docs/rules/parallel_sessions.md` §3）、機能ごとに分けられる例外ハンドラ・認可設定の
    構成も作成させる（フロントエンド側のルート・メニューの自動収集は`frontend-coder`に作成させる）。
 
