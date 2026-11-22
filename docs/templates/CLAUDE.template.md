@@ -15,6 +15,9 @@
 - **並行作業: <する / しない>**（複数のClaude Codeセッションで別々の移行単位を同時に進めるか。
   `scaffold-foundation`でユーザーが決定する。「する」場合は`docs/rules/parallel_sessions.md`に従い、
   移行作業は作業用worktreeで行い、mainへの取り込みは`integrate-unit`で1セッションずつ行う）。
+- **現行ソースのグラフ: <あり（`<graph.jsonの絶対パス>`。`source_file`は`<作成したディレクトリ>`からの相対パス） / なし>**
+  （graphifyで現行ソースのクラス・呼び出し関係をグラフにしたか。「あり」の場合、現行ソースを探すときは
+  `docs/rules/source_graph.md`に従い、まずグラフに問い合わせる。根拠は必ずソースの該当行から取る）。
 - 実装・設計・検証の大部分をAIエージェントに担わせる前提でプロジェクトを構成しています。
 - 全体計画は `docs/00_migration_plan.md`（`kickoff-migration`実行前に`docs/templates/migration_plan_template.md`から
   プロジェクト固有の内容で作成すること）
@@ -94,7 +97,7 @@ CORS設定漏れのようなブラウザでしか顕在化しない不具合を�
 │   ├── rules/                   ← 移行ルール集（本ツールの一部）。db/: 現行DB→PostgreSQLの違い、
 │   │                               file_output.md: ファイル入出力、inventory/: 技術別の棚卸しガイド、
 │   │                               scale_mode.md: 規模モード、parallel_sessions.md: 並行作業、
-│   │                               approval_gates.md: 承認ゲートのまとめ方
+│   │                               approval_gates.md: 承認ゲートのまとめ方、source_graph.md: 現行ソースのグラフ
 │   ├── screens/                 ← 画面ごとの設計書実体（<SCR-ID>_<画面名>/ 配下）
 │   ├── batches/                 ← バッチごとの設計書実体（<BAT-ID>_<バッチ名>/ 配下）
 │   ├── reports/                 ← 帳票ごとの設計書実体（<RPT-ID>_<帳票名>/ 配下）

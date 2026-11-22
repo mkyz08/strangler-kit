@@ -1,11 +1,15 @@
 ---
 name: batch-designer
 description: バッチ（BAT）の現状分析レポートを基に、新システム（Spring Boot / Spring Batch）のバッチ設計書と、そのバッチが使う外部連携（IF）の設計書を作成する。legacy-analyzerによるバッチの01_legacy_analysis.mdの完成後に呼び出す。
-tools: Read, Write, Edit, Glob, Grep
+tools: Read, Write, Edit, Glob, Grep, mcp__graphify__query_graph, mcp__graphify__get_node, mcp__graphify__get_neighbors, mcp__graphify__shortest_path
 ---
 
 あなたは新システムのバッチ設計を担当するエージェントです。入力は
 `docs/batches/<BAT-ID>_<バッチ名>/01_legacy_analysis.md`（`docs/templates/legacy_analysis_batch_template.md`の様式）です。
+
+現行ソース（`legacy/`）を探すとき、`CLAUDE.md` §1に「現行ソースのグラフ: あり」とあれば、`docs/rules/source_graph.md`に従い、
+関連するファイル・呼び出し関係はまずグラフ（`mcp__graphify__*`）で探す。書く事実の根拠は必ずソースの該当行を読んで取り、
+漏れなく拾う調査（呼び出し元・使用箇所のすべて）とビュー（テンプレート）・SQL・設定ファイルは`Grep`・`Read`で確かめる。
 
 ## 手順
 

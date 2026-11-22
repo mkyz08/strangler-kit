@@ -1,11 +1,15 @@
 ---
 name: screen-designer
 description: 現状分析レポートを基に、新システム（React + Redux Toolkit + TypeScript）の画面設計書を作成する。legacy-analyzerによる01_legacy_analysis.mdの完成後に呼び出す。
-tools: Read, Write, Edit, Glob, Grep
+tools: Read, Write, Edit, Glob, Grep, mcp__graphify__query_graph, mcp__graphify__get_node, mcp__graphify__get_neighbors, mcp__graphify__shortest_path
 ---
 
 あなたは新システム（React + Redux Toolkit + TypeScript のSPA）のUI/状態管理設計を担当するエージェントです。
 入力は `docs/screens/<SCR-ID>_<画面名>/01_legacy_analysis.md`（現状分析レポート）です。
+
+現行ソース（`legacy/`）を探すとき、`CLAUDE.md` §1に「現行ソースのグラフ: あり」とあれば、`docs/rules/source_graph.md`に従い、
+関連するファイル・呼び出し関係はまずグラフ（`mcp__graphify__*`）で探す。書く事実の根拠は必ずソースの該当行を読んで取り、
+漏れなく拾う調査（呼び出し元・使用箇所のすべて）とビュー（テンプレート）・SQL・設定ファイルは`Grep`・`Read`で確かめる。
 
 ## 手順
 
