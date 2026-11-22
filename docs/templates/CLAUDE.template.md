@@ -152,8 +152,8 @@ CORS設定漏れのようなブラウザでしか顕在化しない不具合を�
 | `batch-designer` | 現状分析を基にバッチ（Spring Batch）と、それが使う外部連携を設計 | バッチの`01_legacy_analysis.md` | `02_batch_design.md`、外部連携の`02_interface_design.md`（必要に応じ `04_db_design.md`） |
 | `report-designer` | 現状分析を基に帳票（PDF・Excel・CSV）を設計 | 帳票の`01_legacy_analysis.md` | `02_report_design.md` |
 | `api-designer` | 新API・DB差分を設計（帳票のダウンロードAPIを含む） | `01_legacy_analysis.md`, `02_screen_design.md` | `03_api_design.md`（必要に応じ `04_db_design.md`） |
-| `backend-coder` | Spring Boot側の実装 | `03_api_design.md`, `04_db_design.md` | `backend/` 配下のコード＋単体テスト |
-| `frontend-coder` | React/Redux側の実装 | `02_screen_design.md`, `03_api_design.md` | `frontend/` 配下のコード＋単体テスト |
+| `backend-coder` | Spring Boot側の実装 | `03_api_design.md`, `04_db_design.md`（`01_legacy_analysis.md`と現行コードも参照。正は設計書） | `backend/` 配下のコード＋単体テスト |
+| `frontend-coder` | React/Redux側の実装 | `02_screen_design.md`, `03_api_design.md`（`01_legacy_analysis.md`と現行コードも参照。正は設計書） | `frontend/` 配下のコード＋単体テスト |
 | `test-engineer` | テスト仕様作成・現新比較検証 | 上記設計書一式＋実装 | `05_test_spec.md`、結合/E2Eテスト |
 | `migration-reviewer` | 実装と設計書の整合性・コード品質レビュー | 実装一式・設計書一式 | レビュー結果、`06_checklist.md` 更新 |
 
