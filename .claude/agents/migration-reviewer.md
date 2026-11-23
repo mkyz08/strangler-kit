@@ -53,6 +53,10 @@ tools: Read, Write, Glob, Grep, Edit, Bash, mcp__graphify__query_graph, mcp__gra
 
 ## 制約
 
+- **作業場所**: 並行作業（`docs/rules/parallel_sessions.md`）でオーケストレーターから作業するworktreeの絶対パスを指定された場合は、
+  そのディレクトリの下だけを読み書きし（mainの作業ツリー・他のworktreeは読むだけ）、コマンドは`cd <worktreeの絶対パス> && …`で
+  実行する。ポートはそのworktreeの`.env`の値を使う。サーバーの起動・停止は、指示が無ければオーケストレーターに任せる。
+  コミットはしない（オーケストレーターが行う）。
 - コードの修正は行わない（指摘のみ）。Bashは検査コマンド（`scripts/rule-check/check.sh`等）の実行にのみ使い、
   ファイルの変更には使わない。修正が必要な場合は`backend-coder`/`frontend-coder`への差し戻し事項として明記する。
 - 完了したら、指摘事項の一覧とチェックリストの状態（何が未完了か）、台帳候補（`docs/templates/findings_register_template.md`の報告形式。無ければ「台帳候補: なし」）を簡潔に報告する。

@@ -62,7 +62,7 @@
 │       ├── file_output.md  ファイル入出力（CSV・固定長・Excel・PDF）のルール
 │       ├── inventory/      技術別の棚卸しガイド（dotnet_framework.md）
 │       ├── scale_mode.md   規模モード（標準 / 大規模）の定義
-│       ├── parallel_sessions.md 複数セッションでの並行作業の運用ルール
+│       ├── parallel_sessions.md 並行作業（サブシステムごとのworktree）の運用ルール
 │       └── approval_gates.md 承認ゲートのまとめ方（リスクに応じた個別／まとめての承認）
 ├── scripts/
 │   ├── rule-check/         ← 移行ルール違反の静的検出（check.sh と *.patterns）
@@ -90,8 +90,9 @@
 5. `/scaffold-foundation` を実行し、認証方式・状態管理方針等の共通基盤を確定・実装する（Phase 1.5）。
 6. 移行単位ごとに `/migrate-screen <SCR-ID>`・`/migrate-batch <BAT-ID>`・`/migrate-report <RPT-ID>` を実行し、
    標準10ステップサイクルで移行する（Phase 2）。
-   複数のClaude Codeセッションで並行して進める場合は、`docs/rules/parallel_sessions.md`に従い
-   セッションごとにgit worktreeを分け、リリース判定の承認後に`/integrate-unit <ID>`でmainに取り込みます。
+   複数の移行単位を並行して進める場合は、`docs/rules/parallel_sessions.md`に従い、サブシステムごとにgit worktreeを分けます。
+   Claude Codeのセッション（オーケストレーター）は1つで、mainの作業ツリーで動かし、各worktreeでサブエージェントに作業させます
+   （方式A。複数のセッションを動かす方式Bは例外）。リリース判定の承認後に`/integrate-unit <ID>`でmainに取り込みます。
 7. 全Wave（全移行単位）のリリース判定が完了したら、`/handover-migration` を実行し、開発・保守担当者向けの
    引き継ぎドキュメント（`docs/03_handover.md`）を作成する。
 
