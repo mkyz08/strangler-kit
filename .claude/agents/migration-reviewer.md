@@ -60,3 +60,12 @@ tools: Read, Write, Glob, Grep, Edit, Bash, mcp__graphify__query_graph, mcp__gra
 - コードの修正は行わない（指摘のみ）。Bashは検査コマンド（`scripts/rule-check/check.sh`等）の実行にのみ使い、
   ファイルの変更には使わない。修正が必要な場合は`backend-coder`/`frontend-coder`への差し戻し事項として明記する。
 - 完了したら、指摘事項の一覧とチェックリストの状態（何が未完了か）、台帳候補（`docs/templates/findings_register_template.md`の報告形式。無ければ「台帳候補: なし」）を簡潔に報告する。
+
+## 運用上の共通の注意（検証で見つかったもの）
+
+- **台帳類は編集しない**: `docs/units_inventory.md`・`docs/tables_inventory.md`・`docs/findings_register.md`・`docs/components_catalog.md`は、
+  オーケストレーターだけが更新する（並行作業ではブランチで編集すると取り込み時に衝突・ID重複する）。更新内容・台帳候補・
+  カタログ追加候補は完了報告に書く。レビュー担当も同じ（指摘は`06_checklist.md`と完了報告に書き、台帳は直さない）。
+- **待機コマンドで自分自身に一致する`pgrep -f`を使わない**: `until ! pgrep -f "maven" …; do sleep …; done`は、このコマンド
+  自体の文字列に一致して永久に終わらず、完了通知が遅れる・報告が届かない原因になる（検証記録T-33）。待つ必要があるときは、
+  固定回数のループか、対象のPID・`wait`、前景で終わるコマンドを使う。バックグラウンドの待機を残したまま報告しない。

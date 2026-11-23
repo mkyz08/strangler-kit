@@ -79,3 +79,9 @@ tools: Read, Grep, Glob, Write, Edit, mcp__graphify__query_graph, mcp__graphify_
   台帳類（`docs/units_inventory.md`・`docs/tables_inventory.md`・`docs/findings_register.md`）は編集せず、完了報告に書く。
 - 出力は必ずテンプレートの見出し構成を維持する。項目を省略する場合も見出し自体は残し「該当なし」等と明記する。
 - 完了したら、作成したファイルパスと、未確定事項の件数・概要、台帳候補（`docs/templates/findings_register_template.md`の報告形式。無ければ「台帳候補: なし」）を簡潔に報告する。
+
+## 運用上の共通の注意（検証で見つかったもの）
+
+- **台帳類は編集しない**: `docs/units_inventory.md`・`docs/tables_inventory.md`・`docs/findings_register.md`・`docs/components_catalog.md`は、
+  オーケストレーターだけが更新する（並行作業ではブランチで編集すると取り込み時に衝突・ID重複する）。更新内容・台帳候補・
+  カタログ追加候補は完了報告に書く。レビュー担当も同じ（指摘は`06_checklist.md`と完了報告に書き、台帳は直さない）。

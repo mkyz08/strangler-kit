@@ -53,3 +53,9 @@ tools: Read, Write, Edit, Glob, Grep, mcp__graphify__query_graph, mcp__graphify_
 - バッチの起動タイミング・依存関係がソースから分からず未確定のままの場合、推測で埋めない（未確定事項にする）。
 - 完了したら、作成したファイルパス（バッチ設計書、外部連携設計書、DB設計差分の有無）、主要な設計判断、
   台帳候補（`docs/templates/findings_register_template.md`の報告形式。無ければ「台帳候補: なし」）を簡潔に報告する。
+
+## 運用上の共通の注意（検証で見つかったもの）
+
+- **台帳類は編集しない**: `docs/units_inventory.md`・`docs/tables_inventory.md`・`docs/findings_register.md`・`docs/components_catalog.md`は、
+  オーケストレーターだけが更新する（並行作業ではブランチで編集すると取り込み時に衝突・ID重複する）。更新内容・台帳候補・
+  カタログ追加候補は完了報告に書く。レビュー担当も同じ（指摘は`06_checklist.md`と完了報告に書き、台帳は直さない）。

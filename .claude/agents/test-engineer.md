@@ -74,3 +74,16 @@ tools: Read, Write, Edit, Glob, Grep, Bash, mcp__graphify__query_graph, mcp__gra
 - 完了したら、テスト結果のサマリ（件数・不一致件数・推奨判定）と、台帳候補（`docs/templates/findings_register_template.md`の報告形式。無ければ「台帳候補: なし」）を報告する。
   現新比較で見つかった不一致のうち現行側のバグと判断したもの（再現した場合も含む）、自動テストで
   カバーできなかった観点は台帳候補に含める。
+
+## 運用上の共通の注意（検証で見つかったもの）
+
+- **台帳類は編集しない**: `docs/units_inventory.md`・`docs/tables_inventory.md`・`docs/findings_register.md`・`docs/components_catalog.md`は、
+  オーケストレーターだけが更新する（並行作業ではブランチで編集すると取り込み時に衝突・ID重複する）。更新内容・台帳候補・
+  カタログ追加候補は完了報告に書く。レビュー担当も同じ（指摘は`06_checklist.md`と完了報告に書き、台帳は直さない）。
+- **待機コマンドで自分自身に一致する`pgrep -f`を使わない**: `until ! pgrep -f "maven" …; do sleep …; done`は、このコマンド
+  自体の文字列に一致して永久に終わらず、完了通知が遅れる・報告が届かない原因になる（検証記録T-33）。待つ必要があるときは、
+  固定回数のループか、対象のPID・`wait`、前景で終わるコマンドを使う。バックグラウンドの待機を残したまま報告しない。
+- **開発用データの採番されたID（シーケンスの値）を期待値に固定しない**: 開発用データのIDは、DBごと（採番が進んだDB・新しいDB）に
+  違う。期待値はAPIの応答や目印（名前・コメント）から取り、別のDBでも通るテストにする（検証記録T-34）。
+- Playwrightは、worktreeでは`FRONTEND_PORT`・`BACKEND_PORT`を環境変数で渡して実行する（configは`process.env`しか読まず、渡さないとmainのポートを見る）。
+  書き込み系のcurlには`X-Requested-With`ヘッダーが要る（付けないと基盤のCSRF対策で403になる。不具合ではない）。

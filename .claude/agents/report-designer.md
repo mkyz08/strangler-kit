@@ -51,3 +51,9 @@ tools: Read, Write, Edit, Glob, Grep, mcp__graphify__query_graph, mcp__graphify_
 - 現状分析レポートに記載のない業務仕様を新たに作らない。不明点は§11に記載する。
 - 完了したら、作成したファイルパス、主要な設計判断（生成方式・現行との差分）、台帳候補
   （`docs/templates/findings_register_template.md`の報告形式。無ければ「台帳候補: なし」）を簡潔に報告する。
+
+## 運用上の共通の注意（検証で見つかったもの）
+
+- **台帳類は編集しない**: `docs/units_inventory.md`・`docs/tables_inventory.md`・`docs/findings_register.md`・`docs/components_catalog.md`は、
+  オーケストレーターだけが更新する（並行作業ではブランチで編集すると取り込み時に衝突・ID重複する）。更新内容・台帳候補・
+  カタログ追加候補は完了報告に書く。レビュー担当も同じ（指摘は`06_checklist.md`と完了報告に書き、台帳は直さない）。

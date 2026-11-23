@@ -51,3 +51,9 @@ tools: Read, Write, Edit, Glob, Grep, mcp__graphify__query_graph, mcp__graphify_
   承認した場合のみ。その場合は§10に業務結果に影響する変更として記載する（`CLAUDE.md`原則3）。
 - 完了したら、作成したファイルパスと主要な設計判断（コンポーネント分割方針・状態管理方針）、
   台帳候補（`docs/templates/findings_register_template.md`の報告形式。無ければ「台帳候補: なし」）を簡潔に報告する。現新一致のために不自然なUI・仕様をあえて残した場合は台帳候補に含める。
+
+## 運用上の共通の注意（検証で見つかったもの）
+
+- **台帳類は編集しない**: `docs/units_inventory.md`・`docs/tables_inventory.md`・`docs/findings_register.md`・`docs/components_catalog.md`は、
+  オーケストレーターだけが更新する（並行作業ではブランチで編集すると取り込み時に衝突・ID重複する）。更新内容・台帳候補・
+  カタログ追加候補は完了報告に書く。レビュー担当も同じ（指摘は`06_checklist.md`と完了報告に書き、台帳は直さない）。
