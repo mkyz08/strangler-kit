@@ -14,8 +14,11 @@ none() { printf '  [なし] %-18s %s\n' "$1" "$2"; }
 version_of() { "$@" 2>&1 | grep -m1 -E '[0-9]+\.[0-9]+'; }
 
 required() { # $1: コマンド, $2以降: バージョン表示の引数
-  local cmd="$1"; shift
-  if command -v "$cmd" >/dev/null 2>&1; then ok "$cmd" "$(version_of "$cmd" "$@")"; else fail "$cmd" "見つかりません"; fi
+  local cmd="$1" out; shift
+  if ! command -v "$cmd" >/dev/null 2>&1; then fail "$cmd" "見つかりません"; return; fi
+  # PATHにあっても起動できないことがある（共有ライブラリの不足等）ため、終了コードも確かめる。
+  if out=$("$cmd" "$@" 2>&1); then ok "$cmd" "$(grep -m1 -E '[0-9]+\.[0-9]+' <<<"$out")"
+  else fail "$cmd" "起動できません: $(head -n1 <<<"$out")"; fi
 }
 
 optional() { # $1: コマンド, $2: 用途
