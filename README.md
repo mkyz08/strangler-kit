@@ -62,6 +62,7 @@
 │       ├── file_output.md  ファイル入出力（CSV・固定長・Excel・PDF）のルール
 │       ├── inventory/      技術別の棚卸しガイド（dotnet_framework.md）
 │       ├── modern_web_guidance.md Modern Web Guidance（推奨）の導入と使い方
+│       ├── test_execution.md テストの実行範囲（全件は取り込みの1回に集約）
 │       ├── scale_mode.md   規模モード（標準 / 大規模）の定義
 │       ├── parallel_sessions.md 並行作業（サブシステムごとのworktree）の運用ルール
 │       └── approval_gates.md 承認ゲートのまとめ方（リスクに応じた個別／まとめての承認）
