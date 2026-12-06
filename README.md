@@ -61,12 +61,14 @@
 │       ├── db/             DB移行ルール（common.md: 共通 / oracle.md: Oracle固有 / sqlserver.md: SQL Server固有）
 │       ├── file_output.md  ファイル入出力（CSV・固定長・Excel・PDF）のルール
 │       ├── inventory/      技術別の棚卸しガイド（dotnet_framework.md）
+│       ├── modern_web_guidance.md Modern Web Guidance（推奨）の導入と使い方
 │       ├── scale_mode.md   規模モード（標準 / 大規模）の定義
 │       ├── parallel_sessions.md 並行作業（サブシステムごとのworktree）の運用ルール
 │       └── approval_gates.md 承認ゲートのまとめ方（リスクに応じた個別／まとめての承認）
 ├── scripts/
 │   ├── rule-check/         ← 移行ルール違反の静的検出（check.sh と *.patterns）
-│   └── inventory/          ← 技術別の棚卸しスクリプト（dotnet.sh）
+│   ├── inventory/          ← 技術別の棚卸しスクリプト（dotnet.sh）
+│   └── setup/              ← 前提の確認（check-prerequisites.sh）と導入（modern-web-guidance.sh）
 └── .claude/
     ├── agents/             ← 移行用サブエージェント（legacy-analyzer, screen-designer, batch-designer,
     │                           report-designer, api-designer, backend-coder, frontend-coder,
@@ -78,6 +80,25 @@
 
 エージェント・SKILLの役割の詳細は `docs/templates/CLAUDE.template.md` を参照してください。
 
+## 前提ツール
+
+外部のSKILL・プラグインで必須のものはありません。次の開発ツールが必要です。そろっているかは
+`scripts/setup/check-prerequisites.sh`で確認できます（確認だけで、インストールはしません）。
+
+| 区分 | ツール | 用途 |
+|---|---|---|
+| 必須 | [Claude Code](https://claude.com/claude-code) | SKILLとサブエージェントの実行 |
+| 必須 | Git | 案件リポジトリの管理、並行作業のworktree |
+| 必須 | bashとGNUの`grep`・`find`（Linux・WSL・Git Bash） | ルール違反の静的検出、棚卸しスクリプト |
+| 必須（既定値） | JDKとMaven | バックエンド（版は`scaffold-foundation`で確定） |
+| 必須（既定値） | Node.jsとnpm | フロントエンド |
+| 必須 | DockerとDocker Compose | ローカルのPostgreSQL、Testcontainersのテスト |
+| 必須 | PlaywrightのChromium | E2Eテスト（`npx playwright install chromium`。環境によりOSのライブラリも必要） |
+| 推奨 | [Modern Web Guidance](docs/rules/modern_web_guidance.md) | フロントエンドの実装・レビューの参考。Node.js 22以上、`jq`、ネットワーク |
+| 任意（試行中） | [graphify](docs/rules/source_graph.md)（CLIと`graphify-mcp`） | 現行ソースを探す入口（大規模モード） |
+| 条件による | 現行システムの実行環境 | 実機での現新比較（無ければ期待値との比較） |
+| 条件による | 日本語フォント | 帳票（PDF）の移行 |
+
 ## 使い方
 
 1. このリポジトリの内容（`.claude/`, `docs/templates/`, `docs/rules/`, `scripts/`）を移行対象プロジェクトのルートにコピーする。
@@ -85,15 +106,17 @@
    `docs/templates/migration_plan_template.md` を `docs/00_migration_plan.md` としてコピーし、
    プロジェクト概要・技術スタックを埋める。
 3. 移行対象のレガシーソース一式を `legacy/` に配置する。
-4. Claude Codeで `/kickoff-migration` を実行し、画面棚卸し・現行アーキテクチャ概要を作成する（Phase 1）。
+4. （推奨）[Modern Web Guidance](docs/rules/modern_web_guidance.md)を入れます。`/kickoff-migration`の最初に
+   導入を勧め、同意すれば設定まで実施します（手動なら`scripts/setup/modern-web-guidance.sh`。Node.js 22以上）。
+5. Claude Codeで `/kickoff-migration` を実行し、画面棚卸し・現行アーキテクチャ概要を作成する（Phase 1）。
    大規模モードの場合は、続けて `/analyze-common` で現行の共通部品を分析する（Phase 1.2）。
-5. `/scaffold-foundation` を実行し、認証方式・状態管理方針等の共通基盤を確定・実装する（Phase 1.5）。
-6. 移行単位ごとに `/migrate-screen <SCR-ID>`・`/migrate-batch <BAT-ID>`・`/migrate-report <RPT-ID>` を実行し、
+6. `/scaffold-foundation` を実行し、認証方式・状態管理方針等の共通基盤を確定・実装する（Phase 1.5）。
+7. 移行単位ごとに `/migrate-screen <SCR-ID>`・`/migrate-batch <BAT-ID>`・`/migrate-report <RPT-ID>` を実行し、
    標準10ステップサイクルで移行する（Phase 2）。
    複数の移行単位を並行して進める場合は、`docs/rules/parallel_sessions.md`に従い、サブシステムごとにgit worktreeを分けます。
    Claude Codeのセッション（オーケストレーター）は1つで、mainの作業ツリーで動かし、各worktreeでサブエージェントに作業させます
    （方式A。複数のセッションを動かす方式Bは例外）。リリース判定の承認後に`/integrate-unit <ID>`でmainに取り込みます。
-7. 全Wave（全移行単位）のリリース判定が完了したら、`/handover-migration` を実行し、開発・保守担当者向けの
+8. 全Wave（全移行単位）のリリース判定が完了したら、`/handover-migration` を実行し、開発・保守担当者向けの
    引き継ぎドキュメント（`docs/03_handover.md`）を作成する。
 
 途中で作成される計画書・設計書・進捗管理表（`docs/00_migration_plan.md` 等）や、移行対象プロジェクト自体の

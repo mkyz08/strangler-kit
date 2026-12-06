@@ -113,6 +113,9 @@ Wave 1（画面移行）着手前に一度だけ確定させる、全画面共�
 - Lint/Format（既定値: ESLint + typescript-eslint + Prettier、または`npm create vite`既定の
   oxlintでも可。どちらでもよい）:
 
+**対象ブラウザ**: <Baseline Widely available（既定値） / 指定>。現行システムの利用者の要件を確認して決め、
+`CLAUDE.md` §1にも書く。Modern Web Guidance: <利用する / 利用しない>（`docs/rules/modern_web_guidance.md`）。
+
 ## 4. CI/CD・インフラ
 
 - CI/CDツール（プロジェクトのホスティング・組織標準次第のため既定値なし）:

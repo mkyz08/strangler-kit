@@ -50,6 +50,10 @@ description: Phase 1.5（共通基盤構築）を実行する。認証方式・�
    Java側の文字コード名を確定させる（`docs/rules/file_output.md` FILE-01）。現行のジョブスケジューラの
    定義・外部連携の取り決めなど、`kickoff-migration`で未確定のまま残った事項もここで改めて確認する。
 
+   **対象ブラウザも同じ一括確認に含める**（テンプレート§3。既定値: Baseline Widely available）。
+   Modern Web Guidanceを導入していない場合は、ここでも1回だけ勧める（`docs/rules/modern_web_guidance.md`。
+   `kickoff-migration`でユーザーが断っていれば勧めない）。
+
    **並行作業をするかも同じ一括確認に含める**（テンプレート§4）。する場合は
    `docs/rules/parallel_sessions.md`の運用（サブシステムごとのworktree、方式A（オーケストレーター1つ。既定）と
    方式B（複数セッション。例外）、着手の宣言、`integrate-unit`での取り込み）を説明し、方式、worktreeの分け方

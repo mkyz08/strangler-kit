@@ -20,6 +20,8 @@
   （graphifyで現行ソースのクラス・呼び出し関係をグラフにしたか。「あり」の場合、現行ソースを探すときは
   `docs/rules/source_graph.md`に従い、まずグラフに問い合わせる。根拠は必ずソースの該当行から取る。「なし」の場合は
   従来どおり`Grep`・`Glob`・`Read`で調べる。グラフの利用は試行中）。
+- **Modern Web Guidance: <利用する（対象ブラウザ: Baseline Widely available） / 利用しない>**
+  （導入を推奨。`kickoff-migration`の最初に勧めて設定する。使い方は`docs/rules/modern_web_guidance.md`）。
 - 実装・設計・検証の大部分をAIエージェントに担わせる前提でプロジェクトを構成しています。
 - 全体計画は `docs/00_migration_plan.md`（`kickoff-migration`実行前に`docs/templates/migration_plan_template.md`から
   プロジェクト固有の内容で作成すること）

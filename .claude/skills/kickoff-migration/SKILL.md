@@ -10,6 +10,13 @@ description: legacy/にレガシーソース一式が配置された後、Phase 
 
 ## 実行手順
 
+0. **前提の確認とModern Web Guidanceの導入（最初に行う）**: `scripts/setup/check-prerequisites.sh`を実行し、
+   不足があればユーザーに伝える（AIが勝手にインストールしない。棚卸しに必要な`git`・GNUの`grep`・`find`が
+   そろっていれば先に進める）。続けてModern Web Guidanceの導入を勧める: `docs/rules/modern_web_guidance.md` §1に従い、
+   導入を推奨として勧め（伝える事項も同§1）、ユーザーの同意を得たら`scripts/setup/modern-web-guidance.sh`で
+   設定まで実施する。同意なしに導入しない。導入済み（`.claude/settings.json`の`enabledPlugins`にある）なら
+   飛ばす。結果（利用する／しない）を`CLAUDE.md` §1に記録する。失敗した場合は原因を伝え、棚卸しは続ける。
+
 1. `CLAUDE.md` と `docs/00_migration_plan.md` を読み込む。
 
 1.5 **規模の計測と規模モードの決定**（`docs/rules/scale_mode.md`）: AIの印象ではなく機械的に規模を測る。
