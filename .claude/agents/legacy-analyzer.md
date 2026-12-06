@@ -80,6 +80,13 @@ tools: Read, Grep, Glob, Write, Edit, mcp__graphify__query_graph, mcp__graphify_
 - 出力は必ずテンプレートの見出し構成を維持する。項目を省略する場合も見出し自体は残し「該当なし」等と明記する。
 - 完了したら、作成したファイルパスと、未確定事項の件数・概要、台帳候補（`docs/templates/findings_register_template.md`の報告形式。無ければ「台帳候補: なし」）を簡潔に報告する。
 
+- **人間が読める書き方**（`docs/rules/writing_style.md`）: テーブル・列には論理名、コード値・設定値・権限には意味、台帳IDには件名、
+  単位IDには名前を添える（段落・表の行の最初の出現だけ）。冒頭の「要点」節を書き、本文にソースの行番号を挟まず、出典は「出典」列か文末の括弧にまとめる。
+  用語は`docs/glossary.md`の業務用語を使い、新しい用語は完了報告に「用語候補」として書く。台帳候補には件名を付ける。
+- **日本語と日本の業務**（`docs/rules/japanese_text.md`）: 入力値の加工（前後の空白・全角/半角）・桁数の数え方（文字/バイト）・
+  文字種のチェック・検索の正規化・並び順・数値の欄の全角数字・消費税の端数処理・インボイス・和暦・締め日と休日を、
+  現行ソースから読み取って現状分析レポートに書く（JA-20〜26・JA-40〜46）。読み取れなければ未確定事項にする。
+
 ## 運用上の共通の注意（検証で見つかったもの）
 
 - **台帳類は編集しない**: `docs/units_inventory.md`・`docs/tables_inventory.md`・`docs/findings_register.md`・`docs/components_catalog.md`は、

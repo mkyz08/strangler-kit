@@ -29,12 +29,18 @@ description: Phase 1.2として、現行システムの共通部品（社内フ�
    `docs/templates/legacy_common_analysis_template.md`の様式で
    `docs/common/<CMN-ID>_<共通部品名>/01_legacy_analysis.md`を作成させる。同時に動かすのは4〜6件程度までにする
    （`docs/rules/scale_mode.md`「サブエージェントの並列実行」）。特に「呼び出し側から見た
-   暗黙の挙動」（基底クラスやDBアクセス層が自動で行っている処理）を漏れなく書かせる。
+   暗黙の挙動」（基底クラスやDBアクセス層が自動で行っている処理）を漏れなく書かせる。日本語と日本の業務の共通の仕組み
+   （入力値の加工・桁数の数え方・文字種・検索の正規化・消費税の端数処理・和暦・休日・メールとファイルの文字コード。
+   `docs/rules/japanese_text.md` §2・§3）も必ず調べさせる（単位ごとに読み直させないため）。
 
 3. **集約**: `docs/01_legacy_architecture_overview.md`に共通部品の一覧と各分析へのリンクを追記する。
    各分析の「新システムでの扱い」で「必要」とされたものを一覧にし、`scaffold-foundation`の入力として
    `docs/00_migration_plan.md`の未確定事項（または共通基盤で決めるべき事項）に記録する。
-   台帳候補（脆弱性等）は`docs/findings_register.md`に`FND-ALL-<2桁>`で追記する。
+   台帳候補（脆弱性等）は`docs/findings_register.md`に`FND-ALL-<2桁>`で追記する（件名を付ける）。
+
+3.5 **用語集**: オーケストレーターが`docs/templates/glossary_template.md`に従い`docs/glossary.md`を作る。業務用語・現行の画面の表示・
+   現行の内部の名前（モジュール・テーブル・`action`）の対応を、共通部品の分析で使った用語から起こす（`docs/rules/writing_style.md` §4）。
+   新システムの名前の列は、設計の進行に合わせて各単位の完了報告の「用語候補」から追記する。
 
 4. ユーザーに、分析した共通部品の数、新システムで再現が必要な暗黙の挙動の要点、未確定事項を報告し、
    `scaffold-foundation`に進んでよいか確認する。

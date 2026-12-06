@@ -63,6 +63,7 @@ description: バッチ（BAT）1本の移行を「現状分析→設計→実装
 9. 承認後、ステータスを「完了」に更新する。このバッチが実装した外部連携があれば、`docs/units_inventory.md`
    「外部連携一覧」の該当行に完了を反映して、終了報告する。並行作業の場合は`migrate-screen`のステップ9と同じく
    `integrate-unit`でmainに取り込む。
+   テーブル一覧（`docs/tables_inventory.md`）を更新したらCRUD図を生成し直す（`python3 -I scripts/spec/gen_crud.py docs`。`docs/rules/crud_matrix.md`）。並行作業の場合は`integrate-unit`の取り込み時に行う。
 
 ## 注意事項
 

@@ -90,6 +90,7 @@ description: 1画面分の移行を「現状分析→設計→実装→検証→
    **並行作業の場合**は、ここでは「完了」にせず「リリース判定待ち」のまま、SKILL `integrate-unit`で
    mainに取り込む（取り込みの最後に「完了」になり、他のworktreeも追従させる）。方式Aではオーケストレーターが
    worktreeを1つずつ順に取り込む。方式Bでは、実行前に他のセッションが取り込み中でないかをユーザーに確認する。
+   テーブル一覧（`docs/tables_inventory.md`）を更新したらCRUD図を生成し直す（`python3 -I scripts/spec/gen_crud.py docs`。`docs/rules/crud_matrix.md`）。並行作業の場合は`integrate-unit`の取り込み時に行う。
 
 ## 注意事項
 

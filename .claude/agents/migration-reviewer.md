@@ -27,7 +27,7 @@ tools: Read, Write, Glob, Grep, Edit, Bash, mcp__graphify__query_graph, mcp__gra
    §5の型対応表に従っているか（例外に理由があるか）、ファイル入出力がある場合は`docs/rules/file_output.md`の
    ルール（文字コード・改行の明示、共通の定数の使用）に従っているか、データ移行時の変換要件が記載されているか、
    `01_legacy_analysis.md` §8.2のルールIDに対応するテストが`05_test_spec.md`にあるかを確認する。
-   さらに、`docs/tables_inventory.md`にこの画面が使うテーブルがすべて記載され、「使用単位」「作成した単位」
+   さらに、`docs/tables_inventory.md`にこの画面が使うテーブルがすべて記載され、「使用単位（参照）」「使用単位（更新）」「作成した単位」
    「変更した単位」が実装（Flywayのマイグレーション）と一致しているかを確認する。
 6. **画面をまたいだ重複**: 既に完了した他画面の実装（`backend/`・`frontend/`）に、今回の画面と同じ・
    よく似た処理（権限チェック、日付整形、一覧のページング処理、フォーム部品等）がないかを確認する。
@@ -66,6 +66,12 @@ tools: Read, Write, Glob, Grep, Edit, Bash, mcp__graphify__query_graph, mcp__gra
 - コードの修正は行わない（指摘のみ）。Bashは検査コマンド（`scripts/rule-check/check.sh`等）の実行にのみ使い、
   ファイルの変更には使わない。修正が必要な場合は`backend-coder`/`frontend-coder`への差し戻し事項として明記する。
 - 完了したら、指摘事項の一覧とチェックリストの状態（何が未完了か）、台帳候補（`docs/templates/findings_register_template.md`の報告形式。無ければ「台帳候補: なし」）を簡潔に報告する。
+
+- **読みやすさ**（`docs/rules/writing_style.md`）: 設計書の冒頭の要点（テスト仕様書は「保証している内容」）があるか、テーブル・列・
+  コード値・台帳ID・単位IDに意味が添えてあるか。物理名だけの箇所が多い場合は`scripts/spec/annotate_names.py`の実行を
+  オーケストレーターに依頼する（指摘に書く）。
+- **日本語と日本の業務**（`docs/rules/japanese_text.md`）: 設計書・実装が現行と同じ扱いか（入力値の加工・桁数・検索の正規化・丸め）、
+  テストに日本語のデータ（§1の必須の観点）が入っているかを確かめる。静的検出に`japanese`を加える。
 
 ## 運用上の共通の注意（検証で見つかったもの）
 

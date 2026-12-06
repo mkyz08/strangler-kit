@@ -1,0 +1,6 @@
+# 日本語の文字と日本の業務の静的検出パターン（docs/rules/japanese_text.md）
+# 書式は common.patterns を参照。ヒットは要確認箇所（現行と同じ扱いになっているかを確かめる）。
+JA-20	c	\.(trim|strip|stripLeading|stripTrailing)[[:space:]]*\(	前後の空白の除去（全角空白を除くかが現行と同じか）
+JA-22	c	\[ァ-[ヴンヶ]\]|\\p\{(InKatakana|IsKatakana|InHiragana|IsHiragana)\}|\[ぁ-[ゖん]\]	文字種の判定（長音・小さい文字・半角カナを含むかが現行と同じか）
+JA-23	i	\bILIKE\b|\bLOWER[[:space:]]*\(|\bUPPER[[:space:]]*\(|\bCOLLATE\b	検索の正規化（全角/半角・カナ/ひらがなを同じとみなすかが現行と同じか）
+JA-40	c	RoundingMode\.|\.setScale[[:space:]]*\(|Math\.(round|floor|ceil)[[:space:]]*\(	金額・税の丸め（端数処理と単位が現行と同じか）

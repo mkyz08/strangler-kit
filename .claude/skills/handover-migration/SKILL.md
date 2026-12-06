@@ -33,7 +33,7 @@ description: 全移行単位（画面・バッチ・帳票・外部連携。全W
      一部画面を後回しにして先行リリースする場合等）」を確認する。**ユーザーが明示的に続行を指示しない
      限りここで中断する。** 続行する場合は、`docs/03_handover.md`の§0・§1・§5に未完了画面がある旨を
      明記する。
-   - `docs/tables_inventory.md`も確認する。扱いが「未定」のテーブルが残っていれば、テーブル名と使用単位
+   - `docs/tables_inventory.md`も確認する。扱いが「未定」のテーブルが残っていれば、テーブル名（論理名）と使用単位
      （「スコープ外」画面だけが使うもの等）を一覧にしてユーザーに提示し、「移行する」か「移行しない」かの
      判断を求める（AIが自己判断で決めない）。切替時の一括データ移行の対象を確定させるため、**未定が
      残ったままでは作成しない**。`docs/tables_inventory.md`が存在しない場合（本ファイル導入前に開始した
@@ -44,7 +44,7 @@ description: 全移行単位（画面・バッチ・帳票・外部連携。全W
    - `CLAUDE.md`、`docs/00_migration_plan.md`
    - `docs/01_legacy_architecture_overview.md`
    - `docs/02_foundation_design.md`
-   - `docs/units_inventory.md`、`docs/tables_inventory.md`、`docs/findings_register.md`
+   - `docs/units_inventory.md`、`docs/tables_inventory.md`、`docs/findings_register.md`、`docs/crud/`（作成前にCRUD図を生成し直す（`python3 -I scripts/spec/gen_crud.py docs`。`docs/rules/crud_matrix.md`））
    - 存在すれば`docs/schema_baseline.md`（変換要件を§6.3に集約）、`docs/components_catalog.md`・`docs/patterns/`・
      `docs/common/`（§8の参照先として案内）
    - `docs/screens/<SCR-ID>_<画面名>/04_db_design.md`（存在する画面分。データ移行時の変換要件を集約するため）

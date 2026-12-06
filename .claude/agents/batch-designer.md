@@ -54,6 +54,12 @@ tools: Read, Write, Edit, Glob, Grep, mcp__graphify__query_graph, mcp__graphify_
 - 完了したら、作成したファイルパス（バッチ設計書、外部連携設計書、DB設計差分の有無）、主要な設計判断、
   台帳候補（`docs/templates/findings_register_template.md`の報告形式。無ければ「台帳候補: なし」）を簡潔に報告する。
 
+- **人間が読める書き方**（`docs/rules/writing_style.md`）: テーブル・列には論理名、コード値・設定値・権限には意味、台帳IDには件名、
+  単位IDには名前を添える（段落・表の行の最初の出現だけ）。冒頭の「要点」節を書き、本文にソースの行番号を挟まず、出典は「出典」列か文末の括弧にまとめる。
+  用語は`docs/glossary.md`の業務用語を使い、新しい用語は完了報告に「用語候補」として書く。台帳候補には件名を付ける。
+- **日本語と日本の業務**（`docs/rules/japanese_text.md`・`docs/rules/file_output.md`）: 文字コード・全角の桁数・半角カナ・
+  締め日と休日・消費税の端数処理を、現行と同じ結果になるように設計する。
+
 ## 運用上の共通の注意（検証で見つかったもの）
 
 - **台帳類は編集しない**: `docs/units_inventory.md`・`docs/tables_inventory.md`・`docs/findings_register.md`・`docs/components_catalog.md`は、

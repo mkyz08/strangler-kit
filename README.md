@@ -54,12 +54,16 @@
 │   │   ├── db_design_template.md           DB設計書（差分）テンプレート
 │   │   ├── tables_inventory_template.md    テーブル一覧・移行管理表テンプレート
 │   │   ├── findings_register_template.md   課題・改善候補台帳テンプレート
+│   │   ├── glossary_template.md            用語集テンプレート
 │   │   ├── test_spec_template.md           テスト仕様書テンプレート
 │   │   ├── migration_checklist_template.md 移行完了チェックリストテンプレート
 │   │   └── handover_template.md            引き継ぎドキュメントテンプレート
 │   └── rules/              ← 移行ルール集
 │       ├── db/             DB移行ルール（common.md: 共通 / oracle.md: Oracle固有 / sqlserver.md: SQL Server固有）
-│       ├── file_output.md  ファイル入出力（CSV・固定長・Excel・PDF）のルール
+│       ├── file_output.md  ファイル入出力（CSV・固定長・Excel・PDF・メール）のルール
+│       ├── japanese_text.md 日本語の文字と日本の業務（全角・桁数・検索の正規化・消費税の端数・和暦等）
+│       ├── writing_style.md 人間が読める書き方（名前に意味を添える・要点を先に）
+│       ├── crud_matrix.md  CRUD図（現行テーブル×移行単位。テーブル一覧から生成）
 │       ├── inventory/      技術別の棚卸しガイド（dotnet_framework.md）
 │       ├── modern_web_guidance.md Modern Web Guidance（推奨）の導入と使い方
 │       ├── test_execution.md テストの実行範囲（全件は取り込みの1回に集約）
@@ -67,7 +71,8 @@
 │       ├── parallel_sessions.md 並行作業（サブシステムごとのworktree）の運用ルール
 │       └── approval_gates.md 承認ゲートのまとめ方（リスクに応じた個別／まとめての承認）
 ├── scripts/
-│   ├── rule-check/         ← 移行ルール違反の静的検出（check.sh と *.patterns）
+│   ├── rule-check/         ← 移行ルール違反の静的検出（check.sh と *.patterns。japanese.patternsは日本語の文字の扱い）
+│   ├── spec/               ← 一覧類の生成（gen_crud.py: CRUD図、annotate_names.py: 名前に意味を添える）
 │   ├── inventory/          ← 技術別の棚卸しスクリプト（dotnet.sh）
 │   └── setup/              ← 前提の確認（check-prerequisites.sh）と導入（modern-web-guidance.sh）
 └── .claude/
@@ -98,7 +103,8 @@
 | 推奨 | [Modern Web Guidance](docs/rules/modern_web_guidance.md) | フロントエンドの実装・レビューの参考。Node.js 22以上、`jq`、ネットワーク |
 | 任意（試行中） | [graphify](docs/rules/source_graph.md)（CLIと`graphify-mcp`） | 現行ソースを探す入口（大規模モード） |
 | 条件による | 現行システムの実行環境 | 実機での現新比較（無ければ期待値との比較） |
-| 条件による | 日本語フォント | 帳票（PDF）の移行 |
+| 条件による | 日本語フォント、`poppler-utils`と`poppler-data` | 帳票（PDF）の移行。`poppler-data`は日本語のPDFの文字の抽出（現新比較）に必要 |
+| 任意 | Python 3 | CRUD図の生成・名前に意味を添えるスクリプト（`scripts/spec/`） |
 
 ## 使い方
 

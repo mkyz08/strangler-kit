@@ -94,6 +94,10 @@ SKILL `scaffold-foundation` から、個別画面ではなく `docs/02_foundatio
   他画面と重複したコンポーネント・処理を書いた、暫定的な実装にした、アクセシビリティ・性能面の懸念がある、
   テストが薄い箇所がある。
 
+- **人間が読める書き方**（`docs/rules/writing_style.md`）: 完了報告・台帳候補では、テーブルには論理名、台帳IDには件名、単位IDには名前を添える。
+- **日本語と日本の業務**（`docs/rules/japanese_text.md`）: 入力欄の`maxlength`はUTF-16の単位（`𠮷`は2）、IMEの確定前の入力、
+  全角/半角の変換・文字種のチェック・表示の書式は、設計書（現行と同じ）のとおりに実装する。
+
 ## 運用上の共通の注意（検証で見つかったもの）
 
 - **台帳類は編集しない**: `docs/units_inventory.md`・`docs/tables_inventory.md`・`docs/findings_register.md`・`docs/components_catalog.md`は、

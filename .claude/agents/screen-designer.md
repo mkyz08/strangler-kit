@@ -52,6 +52,12 @@ tools: Read, Write, Edit, Glob, Grep, mcp__graphify__query_graph, mcp__graphify_
 - 完了したら、作成したファイルパスと主要な設計判断（コンポーネント分割方針・状態管理方針）、
   台帳候補（`docs/templates/findings_register_template.md`の報告形式。無ければ「台帳候補: なし」）を簡潔に報告する。現新一致のために不自然なUI・仕様をあえて残した場合は台帳候補に含める。
 
+- **人間が読める書き方**（`docs/rules/writing_style.md`）: テーブル・列には論理名、コード値・設定値・権限には意味、台帳IDには件名、
+  単位IDには名前を添える（段落・表の行の最初の出現だけ）。冒頭の「要点」節を書き、本文にソースの行番号を挟まず、出典は「出典」列か文末の括弧にまとめる。
+  用語は`docs/glossary.md`の業務用語を使い、新しい用語は完了報告に「用語候補」として書く。台帳候補には件名を付ける。
+- **日本語と日本の業務**（`docs/rules/japanese_text.md`）: 入力値の加工・桁数・文字種・検索の正規化・並び順・表示の書式は、
+  現状分析レポートの現行の挙動と同じに設計する（違える場合は「現行との差分」に書き、ユーザーの承認を得る）。
+
 ## 運用上の共通の注意（検証で見つかったもの）
 
 - **台帳類は編集しない**: `docs/units_inventory.md`・`docs/tables_inventory.md`・`docs/findings_register.md`・`docs/components_catalog.md`は、

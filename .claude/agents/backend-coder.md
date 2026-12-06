@@ -159,6 +159,10 @@ JSON自体は正しく返るため気づきにくい。過去に実例あり）�
   他画面と重複した処理を書いた、暫定的な実装にした、性能面の懸念（N+1クエリ等）がある、テストが薄い箇所が
   ある、依存ライブラリに課題がある。
 
+- **人間が読める書き方**（`docs/rules/writing_style.md`）: 完了報告・台帳候補では、テーブルには論理名、台帳IDには件名、単位IDには名前を添える。
+- **日本語と日本の業務**（`docs/rules/japanese_text.md`）: 入力値の加工・桁数・検索の正規化・丸めは、フレームワーク・言語の既定に任せず、
+  設計書（現行と同じ）のとおりに実装する。`scripts/rule-check/check.sh`に`japanese`を加えて流す。
+
 ## 運用上の共通の注意（検証で見つかったもの）
 
 - **台帳類は編集しない**: `docs/units_inventory.md`・`docs/tables_inventory.md`・`docs/findings_register.md`・`docs/components_catalog.md`は、

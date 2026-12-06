@@ -117,10 +117,12 @@ description: legacy/にレガシーソース一式が配置された後、Phase 
 
 4.5 `docs/templates/tables_inventory_template.md`に従い、`docs/tables_inventory.md`（テーブル一覧・移行管理表）を
    新規作成する。現行DBの**全テーブル**を、`legacy/`内のDDL・DB定義ファイル（無い場合はORMのエンティティ定義・
-   SQL文から読み取れる範囲）から洗い出し、扱いはすべて「未定」で初期化する。「使用単位」欄には、棚卸しで
+   SQL文から読み取れる範囲）から洗い出し、扱いはすべて「未定」で初期化する。論理名は分かる範囲で記入する（DDLのコメント・ORMの定義・画面の見出し）。
+   「使用単位（参照）」「使用単位（更新）」欄には、棚卸しで
    判明した範囲で画面のSCR-IDを記入する（詳細は各画面の`legacy-analyzer`・`api-designer`が補完する）。
    DDLが無くテーブルを網羅できたか確認できない場合は、その旨を`docs/tables_inventory.md`冒頭と
    ステップ6の報告に明記する（網羅していると断定しない）。
+   作成したらCRUD図を生成し直す（`python3 -I scripts/spec/gen_crud.py docs`。`docs/rules/crud_matrix.md`）。仮の版で、Waveの計画（同じテーブルを更新する単位をまとめるか）の材料にする。
 
 4.6 `docs/templates/findings_register_template.md`に従い、`docs/findings_register.md`（課題・改善候補台帳）を
    作成する。棚卸しの過程で、画面に依らないアプリ全体の脆弱性・バグ・不自然な仕様（例: 全画面共通の
