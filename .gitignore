@@ -36,3 +36,7 @@
 # OS/エディタ
 .DS_Store
 /work/
+
+# Python
+__pycache__/
+*.pyc
