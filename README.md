@@ -74,6 +74,8 @@
 │   ├── rule-check/         ← 移行ルール違反の静的検出（check.sh と *.patterns。japanese.patternsは日本語の文字の扱い）
 │   ├── spec/               ← 一覧類の生成（gen_crud.py: CRUD図、annotate_names.py: 名前に意味を添える）
 │   ├── inventory/          ← 技術別の棚卸しスクリプト（dotnet.sh）
+│   ├── e2e/                ← 全件E2Eの一括実行（run-full.sh: jarのビルド・api＋バッチ常駐の起動・E2E・停止）
+│   ├── ledger/             ← 台帳の定型の追記・更新（ledger.py: 課題の採番、単位のステータス、カタログ、テーブル一覧、検証記録）
 │   └── setup/              ← 前提の確認（check-prerequisites.sh）と導入（modern-web-guidance.sh）
 └── .claude/
     ├── agents/             ← 移行用サブエージェント（legacy-analyzer, screen-designer, batch-designer,

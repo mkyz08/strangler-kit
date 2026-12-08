@@ -1,0 +1,283 @@
+#!/usr/bin/env python3
+"""台帳（Markdownの表）の定型の追記・更新をする。手で書くと採番・列の位置・`|`の混入を誤りやすいため。
+
+台帳への書き込みはオーケストレーターに一本化する（`CLAUDE.md`原則8・`docs/rules/parallel_sessions.md` §2）。
+サブエージェントは使わない。実行はmainの作業ツリー（台帳が`docs/`にある場所）で行う。
+
+使い方（`python3 -I scripts/ledger/ledger.py <サブコマンド> ...`。`--docs`で`docs/`の場所を変えられる）:
+
+  finding-add   --unit SCR-100 --kind 現行のバグ --reporter legacy-analyzer --summary "..." --action "修正" [--info "..."] [--ref パス] [--id FND-ALL-44]
+                課題台帳に1行追加する。IDは`FND-<unit>-<2桁連番>`を自動採番（--idで`FND-ALL-NN`等を指定）
+  unit-set      --id SCR-100 [--status 完了] [--owner ""] [--note "..."]
+                移行単位一覧（`units_inventory.md`）の行のステータス・担当・備考を更新する。--ownerに""で空にする
+  decl-add      --class "`Customer`" --kind "既存の共通クラスの変更（...）" --unit SCR-100 --session cat
+                共通部品カタログの「作成中」の表に宣言を追加する（宣言日は今日）
+  decl-remove   --unit SCR-100
+                その単位の宣言をすべて消す（取り込み後）
+  catalog-add   --section frontend|backend|batch --part "`X`" --kind サービス --place "`common`" --use "..." --unit SCR-100
+                共通部品カタログの該当セクションの表に行を追加する
+  table-use     --table Customer --unit "SCR-100（更新 C/U: email）" [--column 使用単位|作成した単位|変更した単位|備考]
+                テーブル一覧の行の列の末尾に追記する（既定の列は使用単位）。--newで行がなければ作る場合は--physical・--note
+  log-add       --kind Q|T --cols "日付|事項|回答|影響|未確認"
+                検証記録の「QA」または「ツールキットへの反映事項」の表に、次のIDで行を追加する（`|`区切りの列を渡す）
+  check         重複したID（課題台帳）・「作成中」の取り残しを点検して表示する
+
+どのサブコマンドも、書き込んだ行を標準出力に表示する。`|`を含む文字は全角の`｜`に直して書く。
+"""
+import argparse
+import datetime
+import re
+import sys
+from pathlib import Path
+
+
+def today():
+    return datetime.date.today().isoformat()
+
+
+def clean(s):
+    return (s or "").replace("|", "｜").replace("\n", " ").strip()
+
+
+class Doc:
+    def __init__(self, path):
+        self.path = Path(path)
+        self.lines = self.path.read_text(encoding="utf-8").split("\n")
+
+    def save(self):
+        self.path.write_text("\n".join(self.lines), encoding="utf-8")
+
+    def find_header(self, *must_contain, start=0):
+        for i in range(start, len(self.lines)):
+            l = self.lines[i]
+            if l.startswith("|") and all(m in l for m in must_contain):
+                return i
+        raise SystemExit(f"{self.path.name}: 見出し行が見つかりません: {must_contain}")
+
+    def table_rows(self, header_idx):
+        """見出し行の次の区切り行を飛ばして、表の行のindexを返す"""
+        i = header_idx + 1
+        if i < len(self.lines) and re.match(r"^\|[\s\-:|]+\|?\s*$", self.lines[i]):
+            i += 1
+        rows = []
+        while i < len(self.lines) and self.lines[i].startswith("|"):
+            rows.append(i)
+            i += 1
+        return rows
+
+    @staticmethod
+    def cells(line):
+        return [c.strip() for c in line.strip().strip("|").split("|")]
+
+    @staticmethod
+    def build(cells):
+        return "| " + " | ".join(cells) + " |"
+
+
+def docs_path(args, name):
+    p = Path(args.docs) / name
+    if not p.exists():
+        raise SystemExit(f"{p} がありません。mainの作業ツリー（または--docs）で実行してください")
+    return p
+
+
+# ---- finding-add ----
+def finding_add(a):
+    d = Doc(docs_path(a, "findings_register.md"))
+    h = d.find_header("| ID |", "分類", "発見者")
+    rows = d.table_rows(h)
+    ids = [d.cells(d.lines[i])[0] for i in rows]
+    if a.id:
+        new_id = a.id
+        if new_id in ids:
+            raise SystemExit(f"{new_id} は既にあります")
+    else:
+        pre = f"FND-{a.unit}-"
+        nums = [int(x[len(pre):]) for x in ids if x.startswith(pre) and x[len(pre):].isdigit()]
+        new_id = f"{pre}{(max(nums) if nums else 0) + 1:02d}"
+    line = d.build([new_id, clean(a.kind), clean(a.reporter), a.date or today(), clean(a.unit),
+                    clean(a.summary), clean(a.action), clean(a.info) or "—", clean(a.ref)])
+    # 同じ単位の最後の行の後ろ。なければ表の末尾
+    same = [i for i in rows if d.cells(d.lines[i])[0].startswith(f"FND-{a.unit}-")]
+    at = (same[-1] if same else rows[-1]) + 1
+    d.lines.insert(at, line)
+    d.save()
+    print(line)
+
+
+# ---- unit-set ----
+def unit_set(a):
+    d = Doc(docs_path(a, "units_inventory.md"))
+    h = d.find_header("| ID |", "ステータス", "担当")
+    head = d.cells(d.lines[h])
+    ci = {k: head.index(k) for k in ("ステータス", "担当", "備考")}
+    for i in d.table_rows(h):
+        c = d.cells(d.lines[i])
+        if c[0] == a.id:
+            if a.status is not None:
+                c[ci["ステータス"]] = clean(a.status)
+            if a.owner is not None:
+                c[ci["担当"]] = clean(a.owner)
+            if a.note is not None:
+                c[ci["備考"]] = clean(a.note)
+            d.lines[i] = d.build(c)
+            d.save()
+            print(d.lines[i])
+            return
+    raise SystemExit(f"{a.id} が見つかりません")
+
+
+# ---- カタログ ----
+def decl_header(d):
+    return d.find_header("クラス", "移行単位", "セッション")
+
+
+def decl_add(a):
+    d = Doc(docs_path(a, "components_catalog.md"))
+    h = decl_header(d)
+    rows = d.table_rows(h)
+    line = d.build([a.cls, clean(a.kind), clean(a.unit), clean(a.session), a.date or today()])
+    at = (rows[-1] if rows else h + 1) + 1
+    d.lines.insert(at, line)
+    d.save()
+    print(line)
+
+
+def decl_remove(a):
+    d = Doc(docs_path(a, "components_catalog.md"))
+    h = decl_header(d)
+    removed = []
+    for i in reversed(d.table_rows(h)):
+        c = d.cells(d.lines[i])
+        if c[2] == a.unit:
+            removed.append(d.lines.pop(i))
+    d.save()
+    print(f"{len(removed)}行を消しました")
+    for l in reversed(removed):
+        print(l)
+
+
+SECTIONS = {"frontend": "## フロントエンド", "backend": "## バックエンド", "batch": "## バッチ"}
+
+
+def catalog_add(a):
+    d = Doc(docs_path(a, "components_catalog.md"))
+    sec = next((i for i, l in enumerate(d.lines) if l.startswith(SECTIONS[a.section])), None)
+    if sec is None:
+        raise SystemExit(f"セクションが見つかりません: {SECTIONS[a.section]}")
+    h = d.find_header("| 部品 |", "用途", "追加した単位", start=sec)
+    rows = d.table_rows(h)
+    line = d.build([a.part, clean(a.kind), clean(a.place), clean(a.use), clean(a.unit)])
+    d.lines.insert((rows[-1] if rows else h + 1) + 1, line)
+    d.save()
+    print(line)
+
+
+# ---- table-use ----
+def table_use(a):
+    d = Doc(docs_path(a, "tables_inventory.md"))
+    h = d.find_header("| 現行テーブル |", "使用単位")
+    head = d.cells(d.lines[h])
+    col = head.index(a.column)
+    for i in d.table_rows(h):
+        c = d.cells(d.lines[i])
+        if c[0] == a.table or c[1] == a.table:
+            c[col] = (c[col] + "、" if c[col] else "") + clean(a.unit)
+            d.lines[i] = d.build(c)
+            d.save()
+            print(d.lines[i])
+            return
+    if not a.new:
+        raise SystemExit(f"{a.table} が見つかりません（新設なら--new --physical NAME）")
+    c = ["—（新設）", clean(a.physical or a.table), "新設（データ移行なし）", "", "", "", clean(a.note)]
+    c[col] = clean(a.unit)
+    rows = d.table_rows(h)
+    line = d.build(c)
+    d.lines.insert(rows[-1] + 1, line)
+    d.save()
+    print(line)
+
+
+# ---- log-add ----
+def log_add(a):
+    d = Doc(docs_path(a, "verification_log.md"))
+    prefix = a.kind + "-"
+    rows = [i for i, l in enumerate(d.lines) if re.match(rf"^\| {a.kind}-\d+ \|", l)]
+    if not rows:
+        raise SystemExit(f"{a.kind}-の行が見つかりません")
+    nums = [int(re.match(rf"^\| {a.kind}-(\d+) \|", d.lines[i]).group(1)) for i in rows]
+    new_id = f"{prefix}{max(nums) + 1:02d}"
+    cols = [clean(x) for x in a.cols.split("|")]
+    line = d.build([new_id] + cols)
+    # 同じ表の最後の行（連続した行の末尾）に追加
+    last = max(rows)
+    d.lines.insert(last + 1, line)
+    d.save()
+    print(line)
+
+
+# ---- check ----
+def check(a):
+    d = Doc(docs_path(a, "findings_register.md"))
+    ids = [m.group(1) for l in d.lines for m in [re.match(r"^\| (FND-[A-Z0-9-]+) \|", l)] if m]
+    dup = sorted({x for x in ids if ids.count(x) > 1})
+    print("課題台帳の重複ID:", ", ".join(dup) if dup else "なし")
+    c = Doc(docs_path(a, "components_catalog.md"))
+    h = decl_header(c)
+    left = [c.lines[i] for i in c.table_rows(h)]
+    print("「作成中」の宣言:", f"{len(left)}行" if left else "なし")
+    for l in left:
+        print("  ", l[:120])
+
+
+def main():
+    p = argparse.ArgumentParser(description="台帳の定型の追記・更新", formatter_class=argparse.RawDescriptionHelpFormatter,
+                                epilog=__doc__)
+    p.add_argument("--docs", default="docs")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("finding-add")
+    s.add_argument("--unit", required=True); s.add_argument("--kind", required=True)
+    s.add_argument("--reporter", required=True); s.add_argument("--summary", required=True)
+    s.add_argument("--action", required=True); s.add_argument("--info", default="")
+    s.add_argument("--ref", default=""); s.add_argument("--id"); s.add_argument("--date")
+    s.set_defaults(f=finding_add)
+
+    s = sub.add_parser("unit-set")
+    s.add_argument("--id", required=True); s.add_argument("--status"); s.add_argument("--owner"); s.add_argument("--note")
+    s.set_defaults(f=unit_set)
+
+    s = sub.add_parser("decl-add")
+    s.add_argument("--class", dest="cls", required=True); s.add_argument("--kind", required=True)
+    s.add_argument("--unit", required=True); s.add_argument("--session", required=True); s.add_argument("--date")
+    s.set_defaults(f=decl_add)
+
+    s = sub.add_parser("decl-remove")
+    s.add_argument("--unit", required=True)
+    s.set_defaults(f=decl_remove)
+
+    s = sub.add_parser("catalog-add")
+    s.add_argument("--section", choices=list(SECTIONS), required=True)
+    s.add_argument("--part", required=True); s.add_argument("--kind", required=True)
+    s.add_argument("--place", required=True); s.add_argument("--use", required=True); s.add_argument("--unit", required=True)
+    s.set_defaults(f=catalog_add)
+
+    s = sub.add_parser("table-use")
+    s.add_argument("--table", required=True); s.add_argument("--unit", required=True)
+    s.add_argument("--column", default="使用単位", choices=["使用単位", "作成した単位", "変更した単位", "備考"])
+    s.add_argument("--new", action="store_true"); s.add_argument("--physical"); s.add_argument("--note", default="")
+    s.set_defaults(f=table_use)
+
+    s = sub.add_parser("log-add")
+    s.add_argument("--kind", choices=["Q", "T"], required=True); s.add_argument("--cols", required=True)
+    s.set_defaults(f=log_add)
+
+    s = sub.add_parser("check")
+    s.set_defaults(f=check)
+
+    a = p.parse_args()
+    a.f(a)
+
+
+if __name__ == "__main__":
+    main()
