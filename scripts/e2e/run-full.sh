@@ -69,6 +69,22 @@ if [ "$BUILD" = 1 ]; then
     echo "ビルドに失敗しました。$LOG_DIR/build.log を確認してください" >&2; tail -20 "$LOG_DIR/build.log" >&2; exit 2; }
 fi
 
+# --no-buildのとき、jarがソースより古いと、ジョブが登録されていない等で静かに失敗する（SmartStoreNET検証 T-40）
+stale_check() { # jar
+  local jar="$1"
+  [ -f "$jar" ] || return 0
+  local newer
+  newer=$(find backend -path '*/src/*' -type f -newer "$jar" 2>/dev/null | head -1)
+  if [ -n "$newer" ]; then
+    echo "$jarがソース（$newer）より古いです。--no-buildを外してjarを作り直してください" >&2
+    return 1
+  fi
+}
+if [ "$BUILD" = 0 ]; then
+  stale_check "$API_JAR" || exit 2
+  [ "$BATCH" = 1 ] && { stale_check "$BATCH_JAR" || exit 2; }
+fi
+
 start() { # name jar logfile readyPattern
   local name="$1" jar="$2" log="$3" pattern="$4"
   [ -f "$jar" ] || { echo "$jarがありません（--no-buildにしていませんか）" >&2; return 1; }
