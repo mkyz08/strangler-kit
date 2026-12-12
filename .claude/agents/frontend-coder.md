@@ -15,7 +15,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash, mcp__graphify__query_graph, mcp__gra
 
 ## 共通基盤構築タスクとして呼ばれた場合
 
-SKILL `scaffold-foundation` から、個別画面ではなく `docs/02_foundation_design.md`（共通基盤設計書）に基づく
+SKILL `scaffold-foundation` から、個別画面ではなく `docs/02_共通基盤設計書.md`（共通基盤設計書）に基づく
 プロジェクト雛形・ルーティング・Redux store初期構成・共通APIクライアント（認証トークン付与等）・共通レイアウトの
 作成を依頼されることがある。その場合は本セクションの指示を優先し、画面固有のコンポーネント・Sliceは作らない。
 
@@ -50,7 +50,7 @@ SKILL `scaffold-foundation` から、個別画面ではなく `docs/02_foundatio
 ## 手順
 
 1. 画面設計書のコンポーネント構成に従い、`frontend/` 配下に関数コンポーネント＋Hooksで実装する。クラスコンポーネントは使わない。
-   スタイリングは`docs/02_foundation_design.md`のCSSフレームワーク方針（既定値: Tailwind CSSのユーティリティ
+   スタイリングは`docs/02_共通基盤設計書.md`のCSSフレームワーク方針（既定値: Tailwind CSSのユーティリティ
    クラス）に従う。独自のCSSファイル・class名を新設せず、既存の他画面実装（`frontend/src/features/department/`等）で
    使われているユーティリティクラスの組み合わせ（配色・余白・角丸等）を踏襲する。
 2. 画面設計書のRedux設計（Slice、Actions/Reducers、非同期処理、Selector）を `createSlice`/`createAsyncThunk`

@@ -37,7 +37,7 @@ claude plugin install modern-web-guidance@googlechrome --scope project
 
 ## 2. 対象ブラウザ
 
-`scaffold-foundation`の一括確認で決め、`docs/02_foundation_design.md` §3と`CLAUDE.md` §1に記録する。
+`scaffold-foundation`の一括確認で決め、`docs/02_共通基盤設計書.md` §3と`CLAUDE.md` §1に記録する。
 既定値は「Baseline Widely available」。現行システムが古いブラウザの利用者を持つ場合は、その要件を確認する。
 
 ## 3. 使い方（`frontend-coder`・`migration-reviewer`）

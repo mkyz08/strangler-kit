@@ -5,13 +5,13 @@ description: Phase 1.5（共通基盤構築）を実行する。認証方式・�
 
 # scaffold-foundation
 
-`kickoff-migration` で判明した内容と `docs/00_migration_plan.md` §11 の未確定事項をもとに、全画面共通の
+`kickoff-migration` で判明した内容と `docs/00_全体計画書.md` §11 の未確定事項をもとに、全画面共通の
 技術方針（認証方式・状態管理方針・共通APIクライアント等）を先に確定し、`backend/` `frontend/` の
 プロジェクト雛形を作成する。**これをWave1の1画面目に場当たり的に決めさせない**ことが目的。
 
 ## 実行手順
 
-1. `docs/00_migration_plan.md` §11、`docs/01_legacy_architecture_overview.md` を確認する。`analyze-common`を
+1. `docs/00_全体計画書.md` §11、`docs/01_現行アーキテクチャ概要.md` を確認する。`analyze-common`を
    実行済みの場合は、`docs/common/`の各分析で「新システムで必要」とされた共通部品の挙動（基底クラスが自動で
    行っていた権限チェック・ログ・更新日時の設定等）も確認し、共通基盤で再現する方法を決める。
    `docs/templates/foundation_design_template.md` には各項目の既定値（Maven、Java最新LTS、Spring Boot最新安定版、
@@ -24,9 +24,9 @@ description: Phase 1.5（共通基盤構築）を実行する。認証方式・�
    「すべて既定値でよいか、変更したい項目があるか」を確認する（例: 「ビルドツールはMavenを既定値と
    していますが、Gradleへの変更も可能です」のように、既定値と代替案を並べて示す）。特にCSS
    フレームワークは、既定値のTailwind CSSに加えて**「現行システムが使用しているCSSフレームワークを
-   踏襲する」という選択肢も必ず提示する**（`docs/01_legacy_architecture_overview.md`に現行の
+   踏襲する」という選択肢も必ず提示する**（`docs/01_現行アーキテクチャ概要.md`に現行の
    CSSフレームワークの記載があれば参照する。無ければ`legacy/`を確認する）。
-   `docs/00_migration_plan.md` §11の未確定事項（DB種別、実行環境の制約等、既定値では判断できないもの）も
+   `docs/00_全体計画書.md` §11の未確定事項（DB種別、実行環境の制約等、既定値では判断できないもの）も
    同じタイミングでまとめて確認する。
 
    **表示言語も必ずこの一括確認に含める。** 「多言語対応を維持するか」だけでなく、**維持しない場合の
@@ -67,7 +67,7 @@ description: Phase 1.5（共通基盤構築）を実行する。認証方式・�
    含める。行う場合は`docs/templates/schema_baseline_template.md`の方針（対象テーブル、変換方法）を確認する。
 
 3. ユーザーの回答をもとに `docs/templates/foundation_design_template.md` に従い
-   `docs/02_foundation_design.md` を作成する。既定値をそのまま採用した項目・変更した項目の両方について、
+   `docs/02_共通基盤設計書.md` を作成する。既定値をそのまま採用した項目・変更した項目の両方について、
    理由（既定値を踏襲した／ユーザーが選択した、等）を簡潔に添える。
 
 4. **共通基盤設計レビュー（人間承認ゲート）**: 作成した設計書をユーザーに提示し、承認を得るまで次に
@@ -75,7 +75,7 @@ description: Phase 1.5（共通基盤構築）を実行する。認証方式・�
    ならない（ステップ2は「選ぶ」機会、ここは「選んだ結果が正しく文書化されているか」の確認）。
    以降のすべての画面設計・実装がここでの決定に従うため、他の承認ゲート以上に慎重に確認を求める。
 
-5. 承認後、`backend-coder` を「共通基盤構築タスク」として呼び出し、`docs/02_foundation_design.md` に基づく
+5. 承認後、`backend-coder` を「共通基盤構築タスク」として呼び出し、`docs/02_共通基盤設計書.md` に基づく
    バックエンドのプロジェクト雛形・認証実装・共通例外ハンドリング・DBマイグレーション基盤に加えて、
    §5のDB移行方針の共通実装（照合順序・タイムゾーン設定、空文字の正規化、採番方式、Testcontainersの
    テスト土台）を作成させる。§6が該当する場合は、マルチモジュール構成（`common`・`api`・`batch`）、
@@ -89,7 +89,7 @@ description: Phase 1.5（共通基盤構築）を実行する。認証方式・�
    `docs/findings_register.md merge=union`（`docs/rules/parallel_sessions.md` §3）、機能ごとに分けられる例外ハンドラ・認可設定の
    構成も作成させる（フロントエンド側のルート・メニューの自動収集は`frontend-coder`に作成させる）。
 
-5.5 **スキーマの一括変換**（行う場合）: `backend-coder`を呼び出し、`docs/02_foundation_design.md` §5の型対応表を
+5.5 **スキーマの一括変換**（行う場合）: `backend-coder`を呼び出し、`docs/02_共通基盤設計書.md` §5の型対応表を
    移行対象の全テーブルに適用したFlywayのベースラインを作成させ、`docs/templates/schema_baseline_template.md`に
    従い`docs/schema_baseline.md`（例外・要確認の列・変換要件）を作成させる。`docs/tables_inventory.md`の
    「新テーブル」と「作成した単位」（「ベースライン」）を記入する。機械的に決められない列は安全側の型で作り
@@ -105,7 +105,7 @@ description: Phase 1.5（共通基盤構築）を実行する。認証方式・�
    ルーティング（機能ごとのルート定義・メニュー定義を自動的に集める構成。§3）・Redux store初期構成・
    共通APIクライアント・共通レイアウトに加えて、**Playwright E2E基盤**
    （`@playwright/test`導入、`playwright.config.ts`、`e2e/`ディレクトリ、`npm run test:e2e`スクリプト。
-   `docs/02_foundation_design.md`のE2E既定値を参照）も作成させる（backend-coderと並列実行可）。
+   `docs/02_共通基盤設計書.md`のE2E既定値を参照）も作成させる（backend-coderと並列実行可）。
 
 7. **実機ブラウザでの疎通確認（重要）**: バックエンド・フロントエンド双方を起動し、Playwright
    （`npx playwright install chromium` — システム全体へのインストール権限が無い環境でもダウンロード可能）で

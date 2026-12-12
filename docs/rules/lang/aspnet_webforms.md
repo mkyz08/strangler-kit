@@ -3,7 +3,7 @@
 接頭辞: `WF-`。現行に`.aspx`の画面がある場合に適用する（コードビハインドがC#でもVB.NETでも同じ）。書式は`README.md`参照。
 
 > 叩き台（2026-12、実案件で未確認）。`Web.config`の`<pages>`・`<globalization>`・`<sessionState>`・`<httpRuntime>`の値で
-> 挙動が変わるものは、値を`docs/01_legacy_architecture_overview.md`と共通基盤設計書（`docs/02_foundation_design.md`）に記録し、その値どおりに読む。
+> 挙動が変わるものは、値を`docs/01_現行アーキテクチャ概要.md`と共通基盤設計書（`docs/02_共通基盤設計書.md`）に記録し、その値どおりに読む。
 
 ## 1. ページの処理の流れ
 

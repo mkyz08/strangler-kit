@@ -128,8 +128,8 @@ def main():
         glob.glob(os.path.join(docs, "screens", "*", "0*.md")) + glob.glob(os.path.join(docs, "batches", "*", "0*.md"))
         + glob.glob(os.path.join(docs, "reports", "*", "0*.md")) + glob.glob(os.path.join(docs, "interfaces", "*", "*.md"))
         + glob.glob(os.path.join(docs, "common", "*", "*.md")) + glob.glob(os.path.join(docs, "patterns", "*.md"))
-        + [os.path.join(docs, f) for f in ("01_legacy_architecture_overview.md", "02_foundation_design.md", "findings_register.md",
-                                           "03_handover.md") if os.path.exists(os.path.join(docs, f))])
+        + [os.path.join(docs, f) for f in ("01_現行アーキテクチャ概要.md", "02_共通基盤設計書.md", "findings_register.md",
+                                           "03_引き継ぎ.md") if os.path.exists(os.path.join(docs, f))])
     maps = load_maps(docs)
     total = 0
     for f in files:

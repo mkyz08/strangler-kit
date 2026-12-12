@@ -4,10 +4,10 @@
 
 # このツールキットを検証したプロジェクトインスタンスの成果物（設計書・計画書）
 /CLAUDE.md
-/docs/00_migration_plan.md
-/docs/01_legacy_architecture_overview.md
-/docs/02_foundation_design.md
-/docs/03_handover.md
+/docs/00_全体計画書.md
+/docs/01_現行アーキテクチャ概要.md
+/docs/02_共通基盤設計書.md
+/docs/03_引き継ぎ.md
 /docs/screens_inventory.md
 /docs/units_inventory.md
 /docs/tables_inventory.md

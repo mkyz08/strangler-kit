@@ -36,7 +36,7 @@
 ├── docs/
 │   ├── templates/          ← 設計書テンプレート一式（本ツールの中核）
 │   │   ├── CLAUDE.template.md              新しいプロジェクトの CLAUDE.md の雛形
-│   │   ├── migration_plan_template.md      全体移行計画書（docs/00_migration_plan.md）テンプレート
+│   │   ├── migration_plan_template.md      全体移行計画書（docs/00_全体計画書.md）テンプレート
 │   │   ├── foundation_design_template.md   共通基盤設計書テンプレート
 │   │   ├── legacy_analysis_template.md     現状分析レポートテンプレート（画面）
 │   │   ├── legacy_analysis_batch_template.md  現状分析レポートテンプレート（バッチ）
@@ -113,7 +113,7 @@
 
 1. このリポジトリの内容（`.claude/`, `docs/templates/`, `docs/rules/`, `scripts/`）を移行対象プロジェクトのルートにコピーする。
 2. `docs/templates/CLAUDE.template.md` をプロジェクトルートに `CLAUDE.md` として、
-   `docs/templates/migration_plan_template.md` を `docs/00_migration_plan.md` としてコピーし、
+   `docs/templates/migration_plan_template.md` を `docs/00_全体計画書.md` としてコピーし、
    プロジェクト概要・技術スタックを埋める。
 3. 移行対象のレガシーソース一式を `legacy/` に配置する。
 4. （推奨）[Modern Web Guidance](docs/rules/modern_web_guidance.md)を入れます。`/kickoff-migration`の最初に
@@ -127,9 +127,9 @@
    Claude Codeのセッション（オーケストレーター）は1つで、mainの作業ツリーで動かし、各worktreeでサブエージェントに作業させます
    （方式A。複数のセッションを動かす方式Bは例外）。リリース判定の承認後に`/integrate-unit <ID>`でmainに取り込みます。
 8. 全Wave（全移行単位）のリリース判定が完了したら、`/handover-migration` を実行し、開発・保守担当者向けの
-   引き継ぎドキュメント（`docs/03_handover.md`）を作成する。
+   引き継ぎドキュメント（`docs/03_引き継ぎ.md`）を作成する。
 
-途中で作成される計画書・設計書・進捗管理表（`docs/00_migration_plan.md` 等）や、移行対象プロジェクト自体の
+途中で作成される計画書・設計書・進捗管理表（`docs/00_全体計画書.md` 等）や、移行対象プロジェクト自体の
 ソースコード（`legacy/` `backend/` `frontend/`）は、このツールキット自体のリポジトリには含めていません。
 プロジェクトごとに別リポジトリで管理してください。
 

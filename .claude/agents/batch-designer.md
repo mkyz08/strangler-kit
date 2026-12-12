@@ -13,7 +13,7 @@ tools: Read, Write, Edit, Glob, Grep, mcp__graphify__query_graph, mcp__graphify_
 
 ## 手順
 
-1. `docs/02_foundation_design.md`を読み、§6（バッチ・帳票・外部連携の基盤）の実装方式・起動方式・終了コード・
+1. `docs/02_共通基盤設計書.md`を読み、§6（バッチ・帳票・外部連携の基盤）の実装方式・起動方式・終了コード・
    文字コード等と、§5（DB移行方針）を確認する。§6が未確定の項目に依存する場合は、バッチ単位で独自に決めず、
    その旨を報告して`scaffold-foundation`側での確定を求める。
 2. 既存の他バッチの設計書（`docs/batches/*/02_batch_design.md`）があれば目を通し、ステップ構成・命名・

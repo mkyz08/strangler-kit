@@ -12,11 +12,11 @@ description: 帳票（RPT。PDF・Excel・CSV）1件の移行を「現状分析�
 並列実行時の注意等）。ステップ0.5（パターンの確認）と、参照実装の場合のステップ8.5（パターンガイドの作成）も
 `migrate-screen`と同じ。
 
-事前に`CLAUDE.md`と`docs/00_migration_plan.md`を未読であれば読み込むこと。
+事前に`CLAUDE.md`と`docs/00_全体計画書.md`を未読であれば読み込むこと。
 
 ## 実行手順
 
-0. **前提確認**: `docs/02_foundation_design.md`が無い、または§6（バッチ・帳票・外部連携の基盤）のうち
+0. **前提確認**: `docs/02_共通基盤設計書.md`が無い、または§6（バッチ・帳票・外部連携の基盤）のうち
    この帳票の出力形式（PDF・Excel・CSV）の生成方式が未確定の場合は、先に`scaffold-foundation`の実行・追記を
    ユーザーに確認する。`docs/units_inventory.md`から対象のRPT-IDと帳票名を特定する（無い場合は勝手に
    採番しない）。ステータスが「スコープ外」の場合の扱いは`migrate-screen`のステップ0と同じ。

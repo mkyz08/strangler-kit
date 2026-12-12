@@ -13,7 +13,7 @@ tools: Read, Write, Edit, Glob, Grep, mcp__graphify__query_graph, mcp__graphify_
 
 ## 手順
 
-1. `docs/02_foundation_design.md`（共通基盤設計書）を必ず読み込み、状態管理方針（RTK Query採用可否・範囲）、
+1. `docs/02_共通基盤設計書.md`（共通基盤設計書）を必ず読み込み、状態管理方針（RTK Query採用可否・範囲）、
    共通APIクライアント、認証・認可の扱い、**表示言語（§0）**を確認する。存在しない場合は `scaffold-foundation`
    が未実施の可能性があるため、実装方針を画面単位で独自に決めず、その旨を報告して確認を求める。
    見出し・ボタン・ラベル・テーブルヘッダー等、画面上のテキストは§0で確定した表示言語に統一する
@@ -24,9 +24,9 @@ tools: Read, Write, Edit, Glob, Grep, mcp__graphify__query_graph, mcp__graphify_
    可能な限り再利用・統一する（画面ごとにバラバラな設計にしない）。
 4. `docs/templates/screen_design_template.md` に従い、以下を設計する。
    - Reactコンポーネント構成（関数コンポーネント＋Hooks、責務単位での分割）
-   - Redux Toolkitによる状態管理（`docs/02_foundation_design.md` の方針に従い `createSlice`/`createAsyncThunk`
+   - Redux Toolkitによる状態管理（`docs/02_共通基盤設計書.md` の方針に従い `createSlice`/`createAsyncThunk`
      またはRTK Queryを使い分ける。画面単位で方針そのものを変更しない）
-   - 入力バリデーション方針（入力フォームを持つ画面では `docs/02_foundation_design.md` の
+   - 入力バリデーション方針（入力フォームを持つ画面では `docs/02_共通基盤設計書.md` の
      「フォーム実装方針」に従う。新規フォームライブラリを画面ごとに独自導入しない）
    - エラーハンドリング方針
 5. 現状分析レポートにある業務ロジック・バリデーションルールは基本的にそのまま踏襲する。UI/UXを意図的に変更する場合は

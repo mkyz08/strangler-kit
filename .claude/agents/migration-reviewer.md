@@ -21,7 +21,7 @@ tools: Read, Write, Glob, Grep, Edit, Bash, mcp__graphify__query_graph, mcp__gra
 2. **CLAUDE.mdの原則遵守**: 設計書ファースト・人間承認ゲート・現新一致原則・テンプレート厳守が守られているか。
 3. **コード品質**: 命名規則、レイヤー構成、エラーハンドリング、既存実装との一貫性。
 4. **テスト結果**: `05_test_spec.md` の現新比較検証で不一致が残っていないか、残っている場合は理由が明記されているか。
-5. **移行ルール（DB・ファイル入出力）の遵守**: `scripts/rule-check/check.sh`（コマンドは`docs/02_foundation_design.md` §5参照）を
+5. **移行ルール（DB・ファイル入出力）の遵守**: `scripts/rule-check/check.sh`（コマンドは`docs/02_共通基盤設計書.md` §5参照）を
    実行し、ヒットした要確認箇所を1件ずつ判断する（ヒットは違反とは限らない）。問題なしと判断したものは
    理由を、修正が必要なものは差し戻し事項を`06_checklist.md`に記録する。あわせて、`04_db_design.md`の型が
    §5の型対応表に従っているか（例外に理由があるか）、ファイル入出力がある場合は`docs/rules/file_output.md`の

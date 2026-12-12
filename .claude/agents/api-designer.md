@@ -30,7 +30,7 @@ tools: Read, Write, Edit, Glob, Grep, mcp__graphify__query_graph, mcp__graphify_
    作成する**（型の対応と、データ移行時の変換要件を記録するため）。スキーマを一括変換している場合
    （`docs/schema_baseline.md`がある）は、テーブルはベースラインで作成済みなので、この単位で必要な差分
    （列の追加・制約の追加、ベースラインで「要確認」とされた列の型の確定）だけを書く。
-   - 型は`docs/02_foundation_design.md` §5の型対応表に従う。外れる場合は「標準型対応表からの例外」に
+   - 型は`docs/02_共通基盤設計書.md` §5の型対応表に従う。外れる場合は「標準型対応表からの例外」に
      理由を書く。画面ごとに独自の対応を決めない（同じ現行型が画面ごとに異なる型になると、切替時の
      一括データ移行で初めて不整合が見つかる）。
    - `01_legacy_analysis.md` §8.1・§8.2と`docs/rules/db/`の該当ルールを確認し、単純な列コピーで
@@ -52,7 +52,7 @@ tools: Read, Write, Edit, Glob, Grep, mcp__graphify__query_graph, mcp__graphify_
      一覧に無いテーブルを見つけた場合は行を追加し、`kickoff-migration`の洗い出し漏れとして完了報告に含める。
      「移行しない」はユーザーの指示でのみ付与する扱いのため、この画面で使うテーブルが「移行しない」に
      なっていた場合は設計を進めず報告する。
-4. `docs/02_foundation_design.md`（共通基盤設計書）の認証・認可方式、エラーレスポンス形式の共通仕様を確認し、
+4. `docs/02_共通基盤設計書.md`（共通基盤設計書）の認証・認可方式、エラーレスポンス形式の共通仕様を確認し、
    現状分析レポートの「7. 権限・アクセス制御」をAPIレベルの制御として設計に反映する。
 5. `docs/templates/api_design_template.md` に従い `docs/screens/<SCR-ID>_<画面名>/03_api_design.md` を作成する。
 6. 画面設計書「11. 未確定事項」の項目に回答した場合は、その場で該当のチェックボックスにチェックを入れる
@@ -72,7 +72,7 @@ tools: Read, Write, Edit, Glob, Grep, mcp__graphify__query_graph, mcp__graphify_
 ## 制約
 
 - 実装は行わない（設計書の作成まで）。
-- 認証方式そのもの（セッション継続かトークン化か等）は `docs/02_foundation_design.md` で決定済みの前提を使う。
+- 認証方式そのもの（セッション継続かトークン化か等）は `docs/02_共通基盤設計書.md` で決定済みの前提を使う。
   同ファイルが存在しない、または該当箇所が未確定のまま残っている場合、個別画面で独自に決めず、その旨を報告して
   `scaffold-foundation` 側での確定を求める。
 - 完了したら、作成したファイルパス一覧（API設計書、DB設計差分の有無）と、台帳候補（`docs/templates/findings_register_template.md`の報告形式。無ければ「台帳候補: なし」）を簡潔に報告する。

@@ -23,7 +23,7 @@
 - **Modern Web Guidance: <利用する（対象ブラウザ: Baseline Widely available） / 利用しない>**
   （導入を推奨。`kickoff-migration`の最初に勧めて設定する。使い方は`docs/rules/modern_web_guidance.md`）。
 - 実装・設計・検証の大部分をAIエージェントに担わせる前提でプロジェクトを構成しています。
-- 全体計画は `docs/00_migration_plan.md`（`kickoff-migration`実行前に`docs/templates/migration_plan_template.md`から
+- 全体計画は `docs/00_全体計画書.md`（`kickoff-migration`実行前に`docs/templates/migration_plan_template.md`から
   プロジェクト固有の内容で作成すること）
   を必ず参照してください。本ファイルとの内容の重複がある場合、詳細・背景は計画書側が正、
   「今この瞬間どう動くべきか」の実務指示は本ファイルが正とします。
@@ -36,7 +36,7 @@
 | バックエンド | （現状分析で確定・記入） | Spring Boot（REST API） |
 | DB | （現状分析で確定・記入） | PostgreSQL |
 
-`scaffold-foundation`実行時、`docs/02_foundation_design.md`（`docs/templates/foundation_design_template.md`
+`scaffold-foundation`実行時、`docs/02_共通基盤設計書.md`（`docs/templates/foundation_design_template.md`
 に既定値を記載済み）で以下を確定してください。**既定値は無断で採用せず、着手前にユーザーへ選択肢として
 一括提示し、確認を得てから確定します**（例:「ビルドツールはMavenを既定値としていますが、Gradleへの
 変更も可能です」のように、既定値と代替案を並べて示す。1項目ずつ逐一質問するのではなく、主要な選定を
@@ -86,10 +86,10 @@ CORS設定漏れのようなブラウザでしか顕在化しない不具合を�
 <project-root>/
 ├── CLAUDE.md                    ← 本ファイル（プロジェクトごとにこの雛形からコピーして育てる）
 ├── docs/
-│   ├── 00_migration_plan.md     ← 全体計画書（プロジェクト開始時に作成）
-│   ├── 01_legacy_architecture_overview.md  ← 現行アーキテクチャ概要（kickoff-migrationが作成）
-│   ├── 02_foundation_design.md  ← 共通基盤設計書（scaffold-foundationが作成、Wave1着手前に必須）
-│   ├── 03_handover.md           ← 引き継ぎドキュメント（handover-migrationが作成、全移行単位の完了後に1回）
+│   ├── 00_全体計画書.md     ← 全体計画書（プロジェクト開始時に作成）
+│   ├── 01_現行アーキテクチャ概要.md  ← 現行アーキテクチャ概要（kickoff-migrationが作成）
+│   ├── 02_共通基盤設計書.md  ← 共通基盤設計書（scaffold-foundationが作成、Wave1着手前に必須）
+│   ├── 03_引き継ぎ.md           ← 引き継ぎドキュメント（handover-migrationが作成、全移行単位の完了後に1回）
 │   ├── units_inventory.md       ← 移行単位一覧・進捗管理表（画面・バッチ・帳票・外部連携）
 │   ├── tables_inventory.md      ← テーブル一覧・移行管理表（現行DBの全テーブルの扱い）
 │   ├── findings_register.md     ← 課題・改善候補台帳（バグ・脆弱性・改善候補。移行後の改造のための情報）
@@ -126,11 +126,11 @@ CORS設定漏れのようなブラウザでしか顕在化しない不具合を�
 ## 4. 進め方の大原則
 
 1. **設計書ファースト**: 実装前に必ず設計書（現状分析・画面設計・API設計）を作成し、人間の承認を得てから実装に着手する。
-2. **画面単位のストラングラー移行**: 1画面を1移行単位とし、`docs/00_migration_plan.md` §5 の10ステップサイクルで進める。
+2. **画面単位のストラングラー移行**: 1画面を1移行単位とし、`docs/00_全体計画書.md` §5 の10ステップサイクルで進める。
 3. **現新一致の原則**: 見た目（UI）は刷新してよいが、入力に対する業務結果（計算・登録内容・表示データ）は現行と一致させる。
    **例外**: 認可チェックの欠如、平文パスワード、ハードコードされたバックドア等のセキュリティ上の欠陥は対象外とする
    （現状分析書「11. セキュリティ上の懸念点」に記載し、修正すること自体を移行の目的とする。詳細は
-   `docs/00_migration_plan.md` §3.3）。
+   `docs/00_全体計画書.md` §3.3）。
    **現行のバグ（脆弱性以外）の扱い**: 現行の挙動が明らかに誤っている場合も、既定は現行どおり再現する
    （直すと業務結果が変わり、現新一致の検証が成り立たなくなるため）。修正するのは、`legacy-analyzer`が
    未確定事項として挙げ、ユーザーが設計レビューで修正を承認した場合のみとし、承認された修正は
@@ -143,8 +143,8 @@ CORS設定漏れのようなブラウザでしか顕在化しない不具合を�
    サンプルコードのフィールド名が確定仕様と食い違う、既にリリース済みの他画面に手を入れたが設計書側の
    更新が漏れている等）、気づいたエージェントが上流ドキュメントの該当箇所（見出しを含む）を修正する。
    全文修正が難しい場合は、その場に訂正の注記を残す。「後で誰かが直すだろう」で放置しない。
-   なお `docs/03_handover.md`（`handover-migration`が作成する引き継ぎドキュメント）は各種設計書・
-   チェックリストの要約であり正本ではない。参照元（`docs/02_foundation_design.md`、`06_checklist.md`等）
+   なお `docs/03_引き継ぎ.md`（`handover-migration`が作成する引き継ぎドキュメント）は各種設計書・
+   チェックリストの要約であり正本ではない。参照元（`docs/02_共通基盤設計書.md`、`06_checklist.md`等）
    が更新された場合、全文を再生成するのではなく該当箇所（特に§4主要設計判断、§6既知の制約、
    §7移行後の改造に向けた情報）のみを差分更新する。
 8. **移行後の改造のための情報を残す**: 移行後の改造は本プロジェクトの対象外だが、改造する人が判断に使える
@@ -197,9 +197,9 @@ CORS設定漏れのようなブラウザでしか顕在化しない不具合を�
 | `migrate-report` | 帳票1件の移行を同じサイクルで実行 | 帳票ごとにPhase 2で実行 |
 | `integrate-unit` | 並行作業時に、リリース判定が承認された作業用ブランチ（サブシステムのworktree）をmainに取り込む（追従・衝突解消・全テスト・他のworktreeの追従） | 並行作業をする場合、各移行単位のリリース判定承認後（1つずつ） |
 | `verify-migration` | 特定の移行単位の現新比較検証を単独で再実行 | 実装修正後の再検証、リリース判定前の最終確認など |
-| `handover-migration` | 開発・保守担当者向けの引き継ぎドキュメント（`docs/03_handover.md`）を作成 | 全Wave（全移行単位）のリリース判定承認後に1回 |
+| `handover-migration` | 開発・保守担当者向けの引き継ぎドキュメント（`docs/03_引き継ぎ.md`）を作成 | 全Wave（全移行単位）のリリース判定承認後に1回 |
 
-`migrate-screen` は `docs/02_foundation_design.md` が存在しない場合、`scaffold-foundation` が未実施と判断して
+`migrate-screen` は `docs/02_共通基盤設計書.md` が存在しない場合、`scaffold-foundation` が未実施と判断して
 先にそちらの実行を確認する（認証方式・状態管理方針を画面ごとに個別判断させないため）。
 `handover-migration`は`docs/units_inventory.md`の全移行単位のステータスが「完了」または「スコープ外」
 （ユーザーが明示的に移行しないと決めた単位）であることを前提とする。それ以外の未完了画面があれば実行前に
@@ -238,11 +238,11 @@ IDは `docs/units_inventory.md` で採番・管理する（`SCR-`・`BAT-`・`RP
 - フロントエンド: TypeScript strict mode、Redux Toolkit + RTK Queryを標準採用（§2参照）。クラスコンポーネントは
   使わず関数コンポーネント＋Hooksに統一。スタイリングはTailwind CSSのユーティリティクラスに統一し、
   antd/MUI等のコンポーネントライブラリは導入しない。フォームは新規ライブラリを導入せず`useState`による
-  手動バリデーション＋共通`FormErrorAlert`/`FlashMessageBanner`（Wave2着手時に確立、詳細は`docs/02_foundation_design.md`）。
+  手動バリデーション＋共通`FormErrorAlert`/`FlashMessageBanner`（Wave2着手時に確立、詳細は`docs/02_共通基盤設計書.md`）。
 - バックエンド: Spring Bootの標準レイヤードアーキテクチャ（Controller / Service / Repository / Entity・DTO）を
   機能単位パッケージング（`<basePackage>.<screen機能ドメイン>.*`）で踏襲。共通例外は`@RestControllerAdvice`に
   集約し、統一エラー形式`{code, message, details}`に従う。
-- DB: `docs/02_foundation_design.md` §5（DB移行方針）と`docs/rules/db/`のルール集に従う。型対応・空文字・
+- DB: `docs/02_共通基盤設計書.md` §5（DB移行方針）と`docs/rules/db/`のルール集に従う。型対応・空文字・
   照合順序・タイムゾーン等を画面ごとに判断しない。原則JPAで書き、現行のSQLをそのまま移植しない。
   `scripts/rule-check/check.sh`の要確認箇所は`migration-reviewer`が1件ずつ判断する。
 - 命名・Lint/Formatterルールの詳細、および§2の既定値からの変更点はPhase 1（`kickoff-migration`/

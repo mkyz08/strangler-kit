@@ -13,7 +13,7 @@ tools: Read, Write, Edit, Glob, Grep, mcp__graphify__query_graph, mcp__graphify_
 
 ## 手順
 
-1. `docs/02_foundation_design.md`を読み、§6（バッチ・帳票・外部連携の基盤）のPDF・Excel・CSVの生成方式、
+1. `docs/02_共通基盤設計書.md`を読み、§6（バッチ・帳票・外部連携の基盤）のPDF・Excel・CSVの生成方式、
    日本語フォント、文字コード、帳票の出力方式と、§0（表示言語）を確認する。未確定の項目に依存する場合は、
    帳票単位で独自に決めず、その旨を報告して`scaffold-foundation`側での確定を求める。
 2. 既存の他帳票の設計書（`docs/reports/*/02_report_design.md`）があれば目を通し、ヘッダ/フッタ・書式・

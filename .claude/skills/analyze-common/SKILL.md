@@ -11,7 +11,7 @@ description: Phase 1.2として、現行システムの共通部品（社内フ�
 
 ## 実行手順
 
-0. **前提確認**: `docs/units_inventory.md`と`docs/01_legacy_architecture_overview.md`が存在すること
+0. **前提確認**: `docs/units_inventory.md`と`docs/01_現行アーキテクチャ概要.md`が存在すること
    （`kickoff-migration`が完了していること）。`CLAUDE.md` §1の規模モードを確認する。標準モードの場合は、
    本SKILLを実行する必要があるか（共通部品が厚いか）をユーザーに確認する。
 
@@ -33,9 +33,9 @@ description: Phase 1.2として、現行システムの共通部品（社内フ�
    （入力値の加工・桁数の数え方・文字種・検索の正規化・消費税の端数処理・和暦・休日・メールとファイルの文字コード。
    `docs/rules/japanese_text.md` §2・§3）も必ず調べさせる（単位ごとに読み直させないため）。
 
-3. **集約**: `docs/01_legacy_architecture_overview.md`に共通部品の一覧と各分析へのリンクを追記する。
+3. **集約**: `docs/01_現行アーキテクチャ概要.md`に共通部品の一覧と各分析へのリンクを追記する。
    各分析の「新システムでの扱い」で「必要」とされたものを一覧にし、`scaffold-foundation`の入力として
-   `docs/00_migration_plan.md`の未確定事項（または共通基盤で決めるべき事項）に記録する。
+   `docs/00_全体計画書.md`の未確定事項（または共通基盤で決めるべき事項）に記録する。
    台帳候補（脆弱性等）は`docs/findings_register.md`に`FND-ALL-<2桁>`で追記する（件名を付ける）。
 
 3.5 **用語集**: オーケストレーターが`docs/templates/glossary_template.md`に従い`docs/glossary.md`を作る。業務用語・現行の画面の表示・

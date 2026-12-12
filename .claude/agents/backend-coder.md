@@ -17,7 +17,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash, mcp__graphify__query_graph, mcp__gra
 
 ## バッチ・帳票・外部連携を実装する場合
 
-- `docs/02_foundation_design.md` §6の方式（プロジェクト構成、Spring Batch、起動方式、終了コード、文字コード、
+- `docs/02_共通基盤設計書.md` §6の方式（プロジェクト構成、Spring Batch、起動方式、終了コード、文字コード、
   PDF/Excel/CSVの生成方式、フォント）に従う。§6に無いことを単位ごとに独自に決めない。
 - ファイルの入出力は`docs/rules/file_output.md`に従う。文字コード・改行コード・囲み文字は明示的に指定し、
   OSやライブラリの既定値に頼らない（特に、現行が.NETの`shift_jis`なら`windows-31j`を使う。FILE-01）。
@@ -29,7 +29,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash, mcp__graphify__query_graph, mcp__gra
 
 ## 共通基盤構築タスクとして呼ばれた場合
 
-SKILL `scaffold-foundation` から、個別画面ではなく `docs/02_foundation_design.md`（共通基盤設計書）に基づく
+SKILL `scaffold-foundation` から、個別画面ではなく `docs/02_共通基盤設計書.md`（共通基盤設計書）に基づく
 プロジェクト雛形・認証実装・共通例外ハンドリング等の作成を依頼されることがある。その場合は本セクションの指示を優先し、
 画面固有の業務ロジックは一切含めない（`backend/` 配下の誰から見ても再利用される部分のみを作る）。
 
@@ -43,7 +43,7 @@ SKILL `scaffold-foundation` から、個別画面ではなく `docs/02_foundatio
 `ApplicationContext`が実際に起動できることだけを確認する最小限のテスト（`contextLoads()`のみで中身は空でよい）
 を`src/test/java/<basePackage>/ApplicationContextLoadTest.java`に追加する。DBは**Testcontainersの実PostgreSQL**
 （`org.testcontainers:postgresql`と`spring-boot-testcontainers`をtestスコープで追加し、`@ServiceConnection`で
-接続する。イメージは`docs/02_foundation_design.md` §5で確定したPostgreSQLのメジャーバージョン）を使い、**Flywayを有効にしたまま`spring.jpa.hibernate.ddl-auto:
+接続する。イメージは`docs/02_共通基盤設計書.md` §5で確定したPostgreSQLのメジャーバージョン）を使い、**Flywayを有効にしたまま`spring.jpa.hibernate.ddl-auto:
 validate`で起動する**。これにより、DI配線に加えて、Flywayのマイグレーション（実際のテーブル定義）とエンティティの
 食い違い（型・列名の不一致）も起動時に検出できる。コンテナはテスト全体で1つを共有する共通基底クラス・設定として
 用意し、以降の画面のリポジトリテストも同じ土台を使う。**H2は使わない**（H2を使うとFlywayを無効にして
@@ -56,7 +56,7 @@ Docker Composeの起動は不要だが、Docker自体は必要。**理由**:
 `mvn spring-boot:run`でアプリを起動して初めて発覚する（Wave2実装で実例あり、`mvn test`は全件成功していた）。
 
 **日時を数値型（`BIGINT`等のUnixエポック）で保持するカラムがある場合、単位（秒かミリ秒か）を
-`docs/02_foundation_design.md` §2に明記する。** 現行が独自形式の日時数値を持ち、新スキーマでも
+`docs/02_共通基盤設計書.md` §2に明記する。** 現行が独自形式の日時数値を持ち、新スキーマでも
 DATE/TIMESTAMP型へ正規化せず数値型のまま踏襲する場合、既定値としてミリ秒（`Instant.ofEpochMilli`/
 `Instant#toEpochMilli()`）を推奨する。シードデータ投入時の変換式（例:
 `EXTRACT(EPOCH FROM NOW()) * 1000`）と、エンティティ⇔DTO変換ロジックの単位を必ず一致させ、
@@ -64,7 +64,7 @@ DATE/TIMESTAMP型へ正規化せず数値型のまま踏襲する場合、既定
 「現行踏襲だろう」と異なる単位を独自に仮定してしまうと、日時が異常な未来日として表示される不具合になる。
 JSON自体は正しく返るため気づきにくい。過去に実例あり）。
 
-**DB移行方針（`docs/02_foundation_design.md` §5）を共通基盤として実装する。** 具体的には、照合順序・
+**DB移行方針（`docs/02_共通基盤設計書.md` §5）を共通基盤として実装する。** 具体的には、照合順序・
 タイムゾーンの設定（Docker Compose・`application.yml`・JVM）、空文字の正規化を行う場合の共通処理、
 採番方式（`allocationSize`とシーケンスの一致）、Testcontainersの実PostgreSQLを使うテストの共通土台
 （`@ServiceConnection`等。以降の画面のリポジトリテストが継承・流用できる形）を用意する。§5の内容を
@@ -100,11 +100,11 @@ JSON自体は正しく返るため気づきにくい。過去に実例あり）�
    `backend/` 配下のレイヤードアーキテクチャに沿って実装する。既存の実装パターン（パッケージ構成、命名規則、
    例外ハンドリング方式）があれば必ず踏襲する。
 2. DB設計差分がある場合、マイグレーションスクリプト（Flyway/Liquibase等、既存プロジェクトの方式に従う）を作成する。
-   方式が未確立の場合はその旨を報告し、独自判断で選定しない。**バージョン番号は`docs/02_foundation_design.md`
+   方式が未確立の場合はその旨を報告し、独自判断で選定しない。**バージョン番号は`docs/02_共通基盤設計書.md`
    §2で決めた形式に従う**（既定値: 日時形式`V<yyyyMMddHHmmss>__<移行単位ID>_<内容>.sql`。連番にすると、
    並行して実装している他の単位・他のセッションと番号が衝突するため）。DB設計書に想定のバージョン番号が
    書かれていても、実際のファイル名は作成時点の日時で付ける。
-2.5 **DB移行ルールを守る。** `docs/02_foundation_design.md` §5の決定事項と、`docs/rules/db/`の
+2.5 **DB移行ルールを守る。** `docs/02_共通基盤設計書.md` §5の決定事項と、`docs/rules/db/`の
    `common.md`・現行DB製品のルール集に従う。特に次の点は画面ごとに判断しない。
    - 原則JPA（JPQL/派生クエリ）で書き、ネイティブSQLはAPI設計書に理由がある場合のみ使う。現行のSQLを
      そのまま移植しない（DB-20）。`@Lob`は使わない（DB-22）。
