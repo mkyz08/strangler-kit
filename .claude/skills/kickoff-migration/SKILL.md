@@ -114,6 +114,7 @@ description: legacy/にレガシーソース一式が配置された後、Phase 
    共通部品、使用CSSフレームワーク、画面一覧へのポインタを記載）。現行DBについては上記の「現行DBの詳細」と、
    適用するルール集（`docs/rules/db/<製品>.md`）を記載する。**現行DB製品に対応するルール集が無い場合**は、
    `docs/rules/db/README.md`「ルール集が無いDB製品の場合」に従い、ステップ6の報告でユーザーに確認する。
+   言語・フレームワークについても、適用するルール集（`docs/rules/lang/`。VB.NETなら`vbnet.md`、ASP.NET WebForms〈`.aspx`〉なら`aspnet_webforms.md`）を決めて記載する。ルール集が無い場合は`docs/rules/lang/README.md`に従いユーザーに確認する。
 
 4.5 `docs/templates/tables_inventory_template.md`に従い、`docs/tables_inventory.md`（テーブル一覧・移行管理表）を
    新規作成する。現行DBの**全テーブル**を、`legacy/`内のDDL・DB定義ファイル（無い場合はORMのエンティティ定義・

@@ -69,7 +69,7 @@ if [ "$BUILD" = 1 ]; then
     echo "ビルドに失敗しました。$LOG_DIR/build.log を確認してください" >&2; tail -20 "$LOG_DIR/build.log" >&2; exit 2; }
 fi
 
-# --no-buildのとき、jarがソースより古いと、ジョブが登録されていない等で静かに失敗する（SmartStoreNET検証 T-40）
+# --no-buildのとき、jarがソースより古いと、ジョブが登録されていない等で静かに失敗する（SmartStoreNET検証で、メール送信バッチのE2Eが2回、古いjarで静かに失敗した）
 stale_check() { # jar
   local jar="$1"
   [ -f "$jar" ] || return 0

@@ -49,6 +49,7 @@ tools: Read, Grep, Glob, Write, Edit, mcp__graphify__query_graph, mcp__graphify_
    直接書かれたビジネスロジックは特に見落としやすいので重点的に確認する。
 3.5 **DB側の確認**: `docs/02_foundation_design.md` §5（存在すれば）または
    `docs/01_legacy_architecture_overview.md`で、現行DB製品と適用するルール集（`docs/rules/db/`）を確認する。
+   言語・フレームワークの既定の挙動（`docs/rules/lang/`。VB.NET・ASP.NET WebFormsのルール集。適用するものは`docs/01_legacy_architecture_overview.md`に書かれている）に業務結果が依存している箇所は、ルールIDで§8.2に記載する。
    - 使用テーブルに設定されたトリガー、呼び出されるストアドプロシージャ・関数・パッケージ、参照している
      ビューを`legacy/`内のDDL・DB定義ファイルから特定し、§8.1に記載する。トリガー等が行う処理（監査列の
      設定、採番、派生値の計算、入力チェック）は業務ロジック（§6）・バリデーション（§4）にも反映する。

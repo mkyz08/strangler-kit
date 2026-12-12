@@ -15,7 +15,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash, mcp__graphify__query_graph, mcp__gra
 ## 手順
 
 1. `docs/templates/test_spec_template.md` に従い、正常系・異常系・境界値・権限違反の観点でテストケースを設計する。
-   加えて、`01_legacy_analysis.md` §8.2のルールIDと、`04_db_design.md`の対象列に関わる`docs/rules/db/`の
+   加えて、`01_legacy_analysis.md` §8.2のルールIDと、`04_db_design.md`の対象列に関わる`docs/rules/db/`・`docs/rules/lang/`の
    ルールについて、各ルールの「テスト観点」をテストケースに含める（例: 空文字での登録と未入力検索、全角文字での
    長さ上限、混在データの並び順、月末日を起点とした日付計算）。これらは単体テストのモックでは再現できない
    ため、実PostgreSQL（Testcontainers）またはE2Eで検証する。
@@ -97,3 +97,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash, mcp__graphify__query_graph, mcp__gra
   違う。期待値はAPIの応答や目印（名前・コメント）から取り、別のDBでも通るテストにする（検証記録T-34）。
 - Playwrightは、worktreeでは`FRONTEND_PORT`・`BACKEND_PORT`を環境変数で渡して実行する（configは`process.env`しか読まず、渡さないとmainのポートを見る）。
   書き込み系のcurlには`X-Requested-With`ヘッダーが要る（付けないと基盤のCSRF対策で403になる。不具合ではない）。
+- 完了報告の最後に「キットへの改善候補」を書く: 作業中に困った点・食い違い（テンプレートの欄の過不足、ルール集（`docs/rules/`）と実際の挙動の食い違い、手順の不足、スクリプトの不具合等）を、対象のファイルと直し方の案とともに挙げる。無ければ「キットへの改善候補: なし」。設計書・台帳には書かない（オーケストレーターが検証記録に載せ、ツールキットへ反映する）。
+- **調査用のスクリプトが作ったデータも後始末する**: 調べるために作った行（`finally`が失敗して残るものを含む）も後始末の一覧に入れ、完了報告の前に、テストで作る・変える表の件数が実行前と同じかを確かめる（姉妹版の検証で、調査用スクリプトの消し漏れが1件あった）。
+- 型の確認は、フロントエンドでは`npm run build`（`tsc -b`）か`./node_modules/.bin/tsc --noEmit`で行う（`npx tsc`は環境によって別の古い`tsc`を拾い、誤ったエラーを出すことがある）。
+- `pkill -f`・`pgrep -f`のパターンが、自分のコマンド行に含まれないようにする: `bash -c "…; pkill -f iisexpress"`のように、止めたいプロセスの名前を含むコマンドの中で`pkill -f`を使うと、自分のシェルにも一致して止まる。PIDで止めるか、パターンを`[i]isexpress`のように書く。

@@ -20,12 +20,16 @@
                 テーブル一覧の行の列の末尾に追記する（既定の列は使用単位）。--newで行がなければ作る場合は--physical・--note
   log-add       --kind Q|T --cols "日付|事項|回答|影響|未確認"
                 検証記録の「QA」または「ツールキットへの反映事項」の表に、次のIDで行を追加する（`|`区切りの列を渡す）
-  check         重複したID（課題台帳）・「作成中」の取り残しを点検して表示する
+  checklist-set --file docs/screens/SCR-100_.../06_checklist.md (--item 5 | --finding 3) --status "済（…）" [--by migration-reviewer] [--date YYYY-MM-DD] [--note "..."]
+                完了チェックリストの行を更新する。--itemは項目の表（#）の「状態」「実施者」「完了日」「備考」、--findingは指摘の表（No）の「対応状況」。
+                **「（人間）」の行（設計レビュー承認・リリース判定承認）は、ユーザーが承認したときだけ**オーケストレーターが記録する（サブエージェントは記入しない）
+  check         重複したID（課題台帳）・「作成中」の取り残し・一覧類の表の列数の崩れ・設計書の台帳IDのうち台帳に無いもの・仮のIDの残りを点検して表示する
 
 どのサブコマンドも、書き込んだ行を標準出力に表示する。`|`を含む文字は全角の`｜`に直して書く。
 """
 import argparse
 import datetime
+import os
 import re
 import sys
 from pathlib import Path
@@ -216,6 +220,70 @@ def log_add(a):
     print(line)
 
 
+FND_RE = re.compile(r"FND-[A-Z]+(?:-\d{3})?-\d{2}(?![\d-])")
+PROVISIONAL_RE = re.compile(r"（新規候補）|台帳候補（仮|仮ID ?FND-|FND-[A-Z]+-[A-Z]-\d{2}|FND-[A-Z]+(?:-\d{3})?-\?\d*|[・、]\?\d+(?![\d.])")
+LIST_DOCS = ["findings_register.md", "units_inventory.md", "tables_inventory.md", "components_catalog.md", "glossary.md"]
+SEP_RE = re.compile(r"\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?")
+
+
+def split_cells(line):
+    """表の1行をセルに分ける。バッククォートの中と`\\|`の縦棒は区切りにしない。"""
+    s = line.strip()
+    if s.startswith("|"):
+        s = s[1:]
+    if s.endswith("|") and not s.endswith("\\|"):
+        s = s[:-1]
+    cells, cur, tick, i = [], "", False, 0
+    while i < len(s):
+        ch = s[i]
+        if ch == "\\" and i + 1 < len(s) and s[i + 1] == "|":
+            cur += "\\|"
+            i += 2
+            continue
+        if ch == "`":
+            tick = not tick
+        if ch == "|" and not tick:
+            cells.append(cur)
+            cur = ""
+        else:
+            cur += ch
+        i += 1
+    cells.append(cur)
+    return cells
+
+
+# ---- checklist-set ----
+def checklist_set(a):
+    d = Doc(a.file)
+    if a.item is not None:
+        h = d.find_header("| # |", "項目", "状態")
+        key, num = "状態", a.item
+    else:
+        h = d.find_header("| No |", "指摘内容", "対応状況")
+        key, num = "対応状況", a.finding
+    head = d.cells(d.lines[h])
+
+    def idx(prefix):
+        return next(j for j, x in enumerate(head) if x.startswith(prefix))
+
+    for i in d.table_rows(h):
+        c = d.cells(d.lines[i])
+        if c[0] != str(num):
+            continue
+        c[idx(key)] = clean(a.status)
+        if a.item is not None:
+            if a.by is not None:
+                c[idx("実施者")] = clean(a.by)
+            c[idx("完了日")] = a.date or today()
+            if a.note is not None:
+                c[idx("備考")] = clean(a.note)
+        d.lines[i] = d.build(c)
+        d.save()
+        print(d.lines[i])
+        return
+    raise SystemExit(f"{num} の行が見つかりません")
+
+
 # ---- check ----
 def check(a):
     d = Doc(docs_path(a, "findings_register.md"))
@@ -228,6 +296,58 @@ def check(a):
     print("「作成中」の宣言:", f"{len(left)}行" if left else "なし")
     for l in left:
         print("  ", l[:120])
+    # 一覧類の表で、行の列数が見出しの列数と違うもの（セルの余分・不足による表の崩れ）
+    broken = []
+    for name in LIST_DOCS:
+        path = os.path.join(a.docs, name)
+        if not os.path.exists(path):
+            continue
+        with open(path, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+        n = None
+        for no, line in enumerate(lines, 1):
+            t = line.strip()
+            if not t.startswith("|"):
+                n = None
+                continue
+            if n is None:
+                if no < len(lines) and SEP_RE.fullmatch(lines[no].strip()):
+                    n = len(split_cells(t))
+                continue
+            if SEP_RE.fullmatch(t):
+                continue
+            k = len(split_cells(t))
+            if k != n:
+                broken.append(f"{name}:{no}（見出し{n}列・この行{k}列）")
+    print("一覧類の表の列数:", "問題なし" if not broken else f"{len(broken)}件")
+    for b in broken:
+        print("  ", b)
+    # 設計書（docs/以下の.md。templates・rules・commonを除く）に書かれた台帳IDのうち台帳に無いもの・仮のIDの残り
+    known = {m.group(1) for l in d.lines for m in [re.match(r"^\| (FND-[A-Z0-9-]+) \|", l)] if m}
+    missing, provisional = [], []
+    for root, dirs, files in os.walk(a.docs):
+        dirs[:] = [x for x in dirs if x not in ("templates", "rules")]
+        for fn in files:
+            if not fn.endswith(".md") or fn in ("findings_register.md", "verification_log.md"):
+                continue
+            path = os.path.join(root, fn)
+            rel = os.path.relpath(path, a.docs)
+            with open(path, encoding="utf-8") as f:
+                for no, line in enumerate(f.read().splitlines(), 1):
+                    if re.match(r"\|\s*\d{4}-\d{2}-\d{2}\s*\|", line):
+                        continue  # 改訂履歴の行（訂正前のIDを記録していることがある）
+                    for m in FND_RE.finditer(line):
+                        if m.group(0) not in known:
+                            missing.append(f"{rel}:{no} {m.group(0)}")
+                    pm = PROVISIONAL_RE.search(line)
+                    if pm:
+                        provisional.append(f"{rel}:{no} {pm.group(0)}")
+    print("設計書の台帳ID: 台帳に無いID", "なし" if not missing else f"{len(missing)}件")
+    for b in missing[:40]:
+        print("  ", b)
+    print("設計書の仮の印（新規候補・仮ID）", "なし" if not provisional else f"{len(provisional)}件")
+    for b in provisional[:40]:
+        print("  ", b)
 
 
 def main():
@@ -271,6 +391,14 @@ def main():
     s = sub.add_parser("log-add")
     s.add_argument("--kind", choices=["Q", "T"], required=True); s.add_argument("--cols", required=True)
     s.set_defaults(f=log_add)
+
+    s = sub.add_parser("checklist-set")
+    s.add_argument("--file", required=True)
+    g = s.add_mutually_exclusive_group(required=True)
+    g.add_argument("--item", type=str)
+    g.add_argument("--finding", type=int)
+    s.add_argument("--status", required=True); s.add_argument("--by"); s.add_argument("--date"); s.add_argument("--note")
+    s.set_defaults(f=checklist_set)
 
     s = sub.add_parser("check")
     s.set_defaults(f=check)
