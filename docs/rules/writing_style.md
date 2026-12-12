@@ -14,8 +14,8 @@
 | コード値 | 値の後ろに意味 | `fk_statut`=2（署名済み）、`special_code`=3（オプション行） | 現状分析レポート・共通部品の分析 |
 | 設定値（定数） | 名前の後ろに意味と、現行の値 | `MAIN_FEATURES_LEVEL`（試験中の機能を出すか。現行は0＝出さない） | 共通部品の分析（`docs/common/`） |
 | 権限 | IDや内部名の後ろに意味 | 権限21 `propal lire`（見積の参照） | 共通部品の分析・`02_共通基盤設計書.md` §1 |
-| 台帳ID | IDの後ろに件名 | FND-SCR-052-02（日付を変えると有効期限が上書きされる） | `docs/findings_register.md`の「件名」列 |
-| 単位のID | IDの後ろに名前 | SCR-057（受注詳細・登録編集） | `docs/units_inventory.md` |
+| 台帳ID | IDの後ろに件名 | FND-SCR-003-02（日付を変えると有効期限が上書きされる） | `docs/findings_register.md`の「件名」列 |
+| 単位のID | IDの後ろに名前 | SCR-005（受注詳細・登録編集） | `docs/units_inventory.md` |
 | ルールID | IDの後ろに要旨 | DB-03（照合順序・並び順）、JA-23（検索の正規化） | `docs/rules/` |
 
 - 添えるのは、**段落・表の行の中で最初に出たとき**だけでよい（同じ行で繰り返さない）。

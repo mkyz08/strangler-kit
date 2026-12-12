@@ -11,7 +11,7 @@ ID = re.compile(r"(SCR|BAT|RPT|IF)-(\d{3})(?:\(([CUD]+)\))?")
 def cells(line): return [c.strip() for c in line.strip().strip("|").split("|")]
 
 def parse_ids(text, default_ops):
-    """'SCR-088・069・084' や 'SCR-067(C)・SCR-082(CU)' を {ID: ops} にする。ID以外の記述は残りとして返す。"""
+    """'SCR-003・004・005' や 'SCR-001(C)・SCR-002(CU)' を {ID: ops} にする。ID以外の記述は残りとして返す。"""
     res, rest, prefix = {}, [], None
     for part in re.split(r"[・、,，]\s*", text):
         part = part.strip()

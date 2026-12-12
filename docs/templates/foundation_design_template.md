@@ -155,7 +155,7 @@ Wave 1（画面移行）着手前に一度だけ確定させる、全画面共�
     方式B＝複数のセッションを動かすのは、オーケストレーター1つではコンテキストが足りない場合だけ）:
   - worktreeの分け方（既定値: サブシステム単位。`../<リポジトリ名>-<サブシステム名の小文字>`、ブランチ`work/<同>`）と一覧:
   - **worktreeでのポートの読み方**: フロントの`vite.config.ts`は`loadEnv(mode, <worktreeのルート>, '')`でルートの`.env`を読む（既定の`process.cwd()`＝`frontend/`だと
-    ルートの`.env`を読まず、mainのポート・プロキシ先で起動する。SmartStoreNET検証 T-30）。Playwrightの`playwright.config.ts`は`process.env`しか読まないので、
+    ルートの`.env`を読まず、mainのポート・プロキシ先で起動する。並行作業の検証で）。Playwrightの`playwright.config.ts`は`process.env`しか読まないので、
     実行時に`FRONTEND_PORT`・`BACKEND_PORT`を環境変数で渡す（または同様に`.env`を読ませる）。バックエンドは`spring.config.import`でルートの`.env`を読む。
   - worktreeごとのポート番号・コンテナ名の割り当て（既定値: `.env`の`BACKEND_PORT`・`FRONTEND_PORT`・`DB_PORT`・
     `COMPOSE_PROJECT_NAME`をworktree番号Nに対して`8080+N`・`5173+N`・`5432+N`・`<プロジェクト名>-<worktree名>`。mainの作業ツリーはN=0）:

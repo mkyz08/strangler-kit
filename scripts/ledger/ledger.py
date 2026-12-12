@@ -6,21 +6,21 @@
 
 使い方（`python3 -I scripts/ledger/ledger.py <サブコマンド> ...`。`--docs`で`docs/`の場所を変えられる）:
 
-  finding-add   --unit SCR-100 --kind 現行のバグ --reporter legacy-analyzer --summary "..." --action "修正" [--info "..."] [--ref パス] [--id FND-ALL-44]
+  finding-add   --unit SCR-001 --kind 現行のバグ --reporter legacy-analyzer --summary "..." --action "修正" [--info "..."] [--ref パス] [--id FND-ALL-44]
                 課題台帳に1行追加する。IDは`FND-<unit>-<2桁連番>`を自動採番（--idで`FND-ALL-NN`等を指定）
-  unit-set      --id SCR-100 [--status 完了] [--owner ""] [--note "..."]
+  unit-set      --id SCR-001 [--status 完了] [--owner ""] [--note "..."]
                 移行単位一覧（`units_inventory.md`）の行のステータス・担当・備考を更新する。--ownerに""で空にする
-  decl-add      --class "`Customer`" --kind "既存の共通クラスの変更（...）" --unit SCR-100 --session cat
+  decl-add      --class "`Customer`" --kind "既存の共通クラスの変更（...）" --unit SCR-001 --session A
                 共通部品カタログの「作成中」の表に宣言を追加する（宣言日は今日）
-  decl-remove   --unit SCR-100
+  decl-remove   --unit SCR-001
                 その単位の宣言をすべて消す（取り込み後）
-  catalog-add   --section frontend|backend|batch --part "`X`" --kind サービス --place "`common`" --use "..." --unit SCR-100
+  catalog-add   --section frontend|backend|batch --part "`X`" --kind サービス --place "`common`" --use "..." --unit SCR-001
                 共通部品カタログの該当セクションの表に行を追加する
-  table-use     --table Customer --unit "SCR-100（更新 C/U: email）" [--column 使用単位|作成した単位|変更した単位|備考]
+  table-use     --table Customer --unit "SCR-001（更新 C/U: email）" [--column 使用単位|作成した単位|変更した単位|備考]
                 テーブル一覧の行の列の末尾に追記する（既定の列は使用単位）。--newで行がなければ作る場合は--physical・--note
   log-add       --kind Q|T --cols "日付|事項|回答|影響|未確認"
                 検証記録の「QA」または「ツールキットへの反映事項」の表に、次のIDで行を追加する（`|`区切りの列を渡す）
-  checklist-set --file docs/screens/SCR-100_.../06_checklist.md (--item 5 | --finding 3) --status "済（…）" [--by migration-reviewer] [--date YYYY-MM-DD] [--note "..."]
+  checklist-set --file docs/screens/SCR-001_.../06_checklist.md (--item 5 | --finding 3) --status "済（…）" [--by migration-reviewer] [--date YYYY-MM-DD] [--note "..."]
                 完了チェックリストの行を更新する。--itemは項目の表（#）の「状態」「実施者」「完了日」「備考」、--findingは指摘の表（No）の「対応状況」。
                 **「（人間）」の行（設計レビュー承認・リリース判定承認）は、ユーザーが承認したときだけ**オーケストレーターが記録する（サブエージェントは記入しない）
   check         重複したID（課題台帳）・「作成中」の取り残し・一覧類の表の列数の崩れ・設計書の台帳IDのうち台帳に無いもの・仮のIDの残りを点検して表示する
