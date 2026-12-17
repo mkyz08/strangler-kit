@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""台帳（Markdownの表）の定型の追記・更新をする。手で書くと採番・列の位置・`|`の混入を誤りやすいため。
+r"""台帳（Markdownの表）の定型の追記・更新をする。手で書くと採番・列の位置・`|`の混入を誤りやすいため。
 
 台帳への書き込みはオーケストレーターに一本化する（`CLAUDE.md`原則8・`docs/rules/parallel_sessions.md` §2）。
 サブエージェントは使わない。実行はmainの作業ツリー（台帳が`docs/`にある場所）で行う。
@@ -20,10 +20,14 @@
                 テーブル一覧の行の列の末尾に追記する（既定の列は使用単位）。--newで行がなければ作る場合は--physical・--note
   log-add       --kind Q|T --cols "日付|事項|回答|影響|未確認"
                 検証記録の「QA」または「ツールキットへの反映事項」の表に、次のIDで行を追加する（`|`区切りの列を渡す）
-  checklist-set --file docs/screens/SCR-001_.../06_checklist.md (--item 5 | --finding 3) --status "済（…）" [--by migration-reviewer] [--date YYYY-MM-DD] [--note "..."]
+  checklist-set --file docs/screens/SCR-001_.../06_checklist.md (--item 5 | --finding 3) --status "済（…）" [--section "再レビュー"]
+                [--by migration-reviewer] [--date YYYY-MM-DD] [--note "..."]
                 完了チェックリストの行を更新する。--itemは項目の表（#）の「状態」「実施者」「完了日」「備考」、--findingは指摘の表（No）の「対応状況」。
+                番号は文字列でよい（`2-1`等）。同じ番号が複数の表（再レビューで足した節の表等）にあれば書き換えずに止まるので、
+                --sectionで節の見出しの語を指定する。
                 **「（人間）」の行（設計レビュー承認・リリース判定承認）は、ユーザーが承認したときだけ**オーケストレーターが記録する（サブエージェントは記入しない）
-  check         重複したID（課題台帳）・「作成中」の取り残し・一覧類の表の列数の崩れ・設計書の台帳IDのうち台帳に無いもの・仮のIDの残りを点検して表示する
+  check         重複したID（課題台帳）・「作成中」の取り残し・一覧類の表の列数の崩れ・表のセルの`\|`が`\ |`に崩れた行・
+                見出しの無い表（表の外に置かれた行）・設計書の台帳IDのうち台帳に無いもの・仮のIDの残りを点検して表示する
 
 どのサブコマンドも、書き込んだ行を標準出力に表示する。`|`を含む文字は全角の`｜`に直して書く。
 """
@@ -51,6 +55,9 @@ class Doc:
     def save(self):
         self.path.write_text("\n".join(self.lines), encoding="utf-8")
 
+    def headers(self, *must_contain):
+        return [i for i, l in enumerate(self.lines) if l.startswith("|") and all(m in l for m in must_contain)]
+
     def find_header(self, *must_contain, start=0):
         for i in range(start, len(self.lines)):
             l = self.lines[i]
@@ -71,7 +78,9 @@ class Doc:
 
     @staticmethod
     def cells(line):
-        return [c.strip() for c in line.strip().strip("|").split("|")]
+        # セルの中の`\|`（エスケープした縦棒）とバッククォートの中の縦棒では区切らない
+        # （区切ると列がずれ、書き戻したときに別の列を書き換える。姉妹版の検証で見つかった）
+        return [c.strip() for c in split_cells(line)]
 
     @staticmethod
     def build(cells):
@@ -256,32 +265,48 @@ def split_cells(line):
 def checklist_set(a):
     d = Doc(a.file)
     if a.item is not None:
-        h = d.find_header("| # |", "項目", "状態")
+        hs = d.headers("| # |", "項目", "状態")
         key, num = "状態", a.item
     else:
-        h = d.find_header("| No |", "指摘内容", "対応状況")
+        hs = d.headers("| No |", "指摘内容", "対応状況")
         key, num = "対応状況", a.finding
+    if a.section:
+        # 見出し（#で始まる行）に a.section を含む節の中の表だけを見る（再レビューで足した節等）
+        sec = [i for i, l in enumerate(d.lines) if l.startswith("#") and a.section in l]
+        if not sec:
+            raise SystemExit(f"{d.path.name}: 見出しに「{a.section}」を含む節が見つかりません")
+        start = sec[0]
+        level = len(d.lines[start]) - len(d.lines[start].lstrip("#"))
+        end = next((i for i in range(start + 1, len(d.lines))
+                    if re.match(r"^(#+)\s", d.lines[i]) and len(re.match(r"^(#+)", d.lines[i]).group(1)) <= level),
+                   len(d.lines))
+        hs = [h for h in hs if start < h < end]
+    if not hs:
+        raise SystemExit(f"{d.path.name}: 表の見出し行が見つかりません（{'項目の表' if a.item is not None else '指摘の表'}）")
+    # 番号が当たる表を探す（同じ番号が複数の表にあれば --section で節を指定させる。最初の表を黙って書き換えない）
+    found = [(h, i) for h in hs for i in d.table_rows(h) if d.cells(d.lines[i])[0] == str(num)]
+    if len(found) > 1:
+        raise SystemExit(f"{num} の行が{len(found)}つの表にあります（{'・'.join(str(i + 1) + '行目' for _h, i in found)}）。"
+                         "--section で節の見出しの語を指定してください")
+    if not found:
+        raise SystemExit(f"{num} の行が見つかりません")
+    h, i = found[0]
     head = d.cells(d.lines[h])
 
     def idx(prefix):
         return next(j for j, x in enumerate(head) if x.startswith(prefix))
 
-    for i in d.table_rows(h):
-        c = d.cells(d.lines[i])
-        if c[0] != str(num):
-            continue
-        c[idx(key)] = clean(a.status)
-        if a.item is not None:
-            if a.by is not None:
-                c[idx("実施者")] = clean(a.by)
-            c[idx("完了日")] = a.date or today()
-            if a.note is not None:
-                c[idx("備考")] = clean(a.note)
-        d.lines[i] = d.build(c)
-        d.save()
-        print(d.lines[i])
-        return
-    raise SystemExit(f"{num} の行が見つかりません")
+    c = d.cells(d.lines[i])
+    c[idx(key)] = clean(a.status)
+    if a.item is not None:
+        if a.by is not None:
+            c[idx("実施者")] = clean(a.by)
+        c[idx("完了日")] = a.date or today()
+        if a.note is not None:
+            c[idx("備考")] = clean(a.note)
+    d.lines[i] = d.build(c)
+    d.save()
+    print(d.lines[i])
 
 
 # ---- check ----
@@ -321,6 +346,38 @@ def check(a):
                 broken.append(f"{name}:{no}（見出し{n}列・この行{k}列）")
     print("一覧類の表の列数:", "問題なし" if not broken else f"{len(broken)}件")
     for b in broken:
+        print("  ", b)
+    # docs/以下の.md（templates・rules・_workを除く）の表の崩れ
+    escaped, orphan = [], []
+    for root, dirs, files in os.walk(a.docs):
+        dirs[:] = sorted(x for x in dirs if x not in ("templates", "rules", "_work"))
+        for fn in sorted(files):
+            if not fn.endswith(".md"):
+                continue
+            path = os.path.join(root, fn)
+            rel = os.path.relpath(path, a.docs)
+            with open(path, encoding="utf-8") as f:
+                lines = f.read().splitlines()
+            fence = False
+            for no, line in enumerate(lines, 1):
+                if line.lstrip().startswith(("```", "~~~")):
+                    fence = not fence
+                if fence or not line.strip().startswith("|"):
+                    continue
+                # セルの中のエスケープした縦棒（`\|`）が`\ |`に崩れた行（`\|`が列の区切りになり、セルの文章が別の列にずれる）
+                if re.search(r"\\ +\|", line):
+                    escaped.append(f"{rel}:{no}")
+                # 見出しの行と区切りの行の無い表（表の外に置かれた行。表の無い節に行だけを足した等）
+                if no > 1 and lines[no - 2].strip().startswith("|"):
+                    continue  # 表の途中の行
+                if no < len(lines) and SEP_RE.fullmatch(lines[no].strip()):
+                    continue  # 見出しの行
+                orphan.append(f"{rel}:{no} {line.strip()[:60]}")
+    print("表のセルの崩れた縦棒（`\\ |`。`\\|`の崩れ）:", "なし" if not escaped else f"{len(escaped)}件")
+    for b in escaped:
+        print("  ", b)
+    print("見出しの無い表（表の外の行）:", "なし" if not orphan else f"{len(orphan)}件")
+    for b in orphan:
         print("  ", b)
     # 設計書（docs/以下の.md。templates・rules・commonを除く）に書かれた台帳IDのうち台帳に無いもの・仮のIDの残り
     known = {m.group(1) for l in d.lines for m in [re.match(r"^\| (FND-[A-Z0-9-]+) \|", l)] if m}
@@ -396,7 +453,8 @@ def main():
     s.add_argument("--file", required=True)
     g = s.add_mutually_exclusive_group(required=True)
     g.add_argument("--item", type=str)
-    g.add_argument("--finding", type=int)
+    g.add_argument("--finding", type=str)
+    s.add_argument("--section", help="見出しにこの語を含む節の中の表だけを見る（例: \"再レビュー\"）")
     s.add_argument("--status", required=True); s.add_argument("--by"); s.add_argument("--date"); s.add_argument("--note")
     s.set_defaults(f=checklist_set)
 
