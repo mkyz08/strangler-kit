@@ -7,6 +7,10 @@
 
 ## [未リリース]
 
+### 変更
+
+- `writing_style.md` §2: 残る未確定事項の数は未チェックの数と合わせ、一部だけ未確認が残る項目は分ける（姉妹版 strangler-kit-ro の Dolibarr の検証から）。
+
 ## [1.0.0] - 2026-12-17
 
 最初の版です。それまでの変更（2026-07 からの開発と、PetClinic・Kanboard・SmartStoreNET・Dolibarr・Kartris での検証の知見、
