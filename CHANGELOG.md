@@ -9,6 +9,7 @@
 
 ### 変更
 
+- `legacy_analysis_batch_template.md` §1: コマンドラインのスクリプトの共通の挙動（引数の検査・使い方・終了コード・標準出力・試行モード等）。`pattern_guide_template.md` §3: 後に続く単位ごとに確かめること（任意）。姉妹版 strangler-kit-ro の Dolibarr の検証（BAT-008）から。
 - `writing_style.md` §2: 残る未確定事項の数は未チェックの数と合わせ、一部だけ未確認が残る項目は分ける（姉妹版 strangler-kit-ro の Dolibarr の検証から）。
 
 ## [1.0.0] - 2026-12-17
